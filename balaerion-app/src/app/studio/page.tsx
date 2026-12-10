@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   DEFAULT_HANDOFF_DECK,
@@ -103,6 +104,55 @@ export default function StudioHandoffPage() {
 
   return (
     <div style={{ maxWidth: '100%', boxSizing: 'border-box' }}>
+      <nav
+        aria-label="Signal Surface Switcher"
+        style={{
+          display: 'inline-flex',
+          flexWrap: 'wrap',
+          gap: 6,
+          padding: 4,
+          marginBottom: 14,
+          borderRadius: 10,
+          background: '#11141B',
+          border: '1px solid #232836',
+        }}
+      >
+        <span
+          aria-current="page"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            minHeight: 38,
+            padding: '6px 14px',
+            borderRadius: 7,
+            background: '#171B24',
+            border: '1px solid #21E0DC',
+            color: '#21E0DC',
+            fontWeight: 700,
+            fontSize: 13,
+          }}
+        >
+          Slides (16:9 Studio)
+        </span>
+        <Link
+          href="/press"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            minHeight: 38,
+            padding: '6px 14px',
+            borderRadius: 7,
+            background: 'rgba(240, 36, 92, 0.16)',
+            border: '1px solid rgba(240, 36, 92, 0.55)',
+            color: '#FFFFFF',
+            fontWeight: 700,
+            fontSize: 13,
+            textDecoration: 'none',
+          }}
+        >
+          Switch to Docs (A4 Signal Press)
+        </Link>
+      </nav>
       <h1 style={{ marginTop: 0, fontSize: 24 }}>Signal Studio: 16:9 Slide Composer &amp; Visual Device Stage</h1>
       <p style={{ color: '#B9C0CE', lineHeight: 1.55, maxWidth: 820 }}>
         Receive generated decks from <code>/ssot</code>, <code>/balaerion</code>, or <code>/syndicate</code>, pair each slide with any of the{' '}
@@ -123,7 +173,7 @@ export default function StudioHandoffPage() {
             cursor: 'pointer',
           }}
         >
-          Hand Off Deck to Signal Press (/press)
+          Send Deck to Docs (/press)
         </button>
         <button
           onClick={handleExportJson}

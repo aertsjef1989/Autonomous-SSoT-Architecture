@@ -209,6 +209,8 @@ function createDefaultBlock(type: PressBlockType, defaultSourceId?: string): Pre
 export interface SignalPressWorkspaceProps {
   assetBasePath?: string;
   samplesBasePath?: string;
+  slidesHref?: string;
+  onSendToSlides?: (doc: PressDocument) => void;
   renderWorkspaceSlot?: (ctx: {
     doc: PressDocument;
     commitDoc: (next: PressDocument) => void;
@@ -218,6 +220,8 @@ export interface SignalPressWorkspaceProps {
 export function SignalPressWorkspace({
   assetBasePath = '/press-assets',
   samplesBasePath = '/press-samples',
+  slidesHref,
+  onSendToSlides,
   renderWorkspaceSlot,
 }: SignalPressWorkspaceProps) {
   const [uiLang, setUiLang] = useState<'en' | 'nl'>('en');
@@ -698,6 +702,55 @@ export function SignalPressWorkspace({
       `}</style>
 
       <aside>
+        {slidesHref || onSendToSlides ? (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+            {slidesHref ? (
+              <a
+                href={slidesHref}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: '6px 10px',
+                  borderRadius: 6,
+                  border: '1px solid var(--cyan)',
+                  background: 'var(--card)',
+                  color: 'var(--cyan)',
+                  textDecoration: 'none',
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
+                Switch to Slides (16:9)
+              </a>
+            ) : null}
+            <span
+              aria-current="page"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '6px 10px',
+                borderRadius: 6,
+                border: '1px solid var(--pink)',
+                background: 'rgba(240, 36, 92, 0.18)',
+                color: '#FFFFFF',
+                fontSize: 12,
+                fontWeight: 700,
+              }}
+            >
+              Docs (A4 Active)
+            </span>
+            {onSendToSlides ? (
+              <button
+                type="button"
+                className="pri"
+                style={{ marginTop: 0, width: '100%', padding: '7px 10px', fontSize: 12, fontWeight: 700 }}
+                onClick={() => onSendToSlides(doc)}
+              >
+                Send Current Doc to Slides (16:9)
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         <span className="badge">{t.modeBadge}</span>
         <h1>Signal Press</h1>
         <div className="sub">{t.subtitle}</div>

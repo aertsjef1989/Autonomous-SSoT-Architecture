@@ -43,10 +43,23 @@ input[type=range]{width:100%;padding:0;background:none;border:none}
   .dwrap{grid-template-columns:1fr}
   .side{border-left:none;border-top:1px solid var(--line)}
 }
+.mode-nav{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mode-pill{display:inline-flex;align-items:center;padding:6px 11px;border-radius:7px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--mist);background:var(--card);border:1px solid var(--line)}
+.mode-pill:hover{color:var(--white);border-color:var(--cyan)}
+.mode-pill.on{color:var(--cyan);border-color:var(--cyan)}
+.mode-pill.docs{color:#fff;background:rgba(240,36,92,.18);border-color:rgba(240,36,92,.6)}
+.mode-pill.docs:hover{background:var(--pink);border-color:var(--pink)}
 </style></head><body>
 <header>
   <h1>Signal Asset Gallery</h1>
   <span class="sub" id="count"></span>
+  <nav class="mode-nav" aria-label="Signal Surface Switcher">
+    <a class="mode-pill" href="./signal-studio.html">Slides (Studio)</a>
+    <a class="mode-pill" href="./signal-slide-studio.html">Templates</a>
+    <a class="mode-pill docs" href="../press/index.html">Docs (Signal Press)</a>
+    <span class="mode-pill on" aria-current="page">Gallery</span>
+    <a class="mode-pill" href="../../index.html">Book</a>
+  </nav>
   <div class="tools">
     <input id="q" placeholder="Search 56 assets">
     <select id="ed"><option value="">Both editions</option><option value="dark">Dark</option><option value="light">Light</option></select>

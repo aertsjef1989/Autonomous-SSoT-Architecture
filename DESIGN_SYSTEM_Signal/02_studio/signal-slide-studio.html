@@ -35,6 +35,12 @@ ol#decklist li .n{color:var(--faint);font-size:10px;width:14px}
 ol#decklist li .x{margin-left:auto;color:var(--faint);padding:0 2px}
 ol#decklist li .x:hover{color:var(--pink)}
 .desktop-notice{display:none;background:#15171F;border-bottom:1px solid var(--cyan);border-left:3px solid var(--cyan);color:var(--txt);padding:10px 12px;font-size:12px;line-height:1.45}
+.mode-nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.mode-pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:6px;font-size:11.5px;font-weight:700;text-decoration:none;color:var(--mist);background:var(--bg);border:1px solid var(--line)}
+.mode-pill:hover{color:var(--txt);border-color:var(--cyan)}
+.mode-pill.on{color:var(--cyan);border-color:var(--cyan);background:var(--card)}
+.mode-pill.docs{color:#fff;background:rgba(240,36,92,.18);border-color:rgba(240,36,92,.6)}
+.mode-pill.docs:hover{background:var(--pink);border-color:var(--pink)}
 @media (max-width: 899px){
   html,body{max-width:100vw;overflow-x:hidden;height:auto}
   body{display:flex;flex-direction:column}
@@ -45,6 +51,13 @@ ol#decklist li .x:hover{color:var(--pink)}
 }
 </style></head><body><div class="desktop-notice" role="status"><strong>Best on desktop (&gt;= 900px):</strong> Signal Slide Studio is designed for desktop 16:9 slide composition.</div>
 <aside>
+  <nav class="mode-nav" aria-label="Signal Surface Switcher">
+    <a class="mode-pill" href="./signal-studio.html">Canvas Slides</a>
+    <span class="mode-pill on" aria-current="page">Templates</span>
+    <a class="mode-pill docs" href="../press/index.html">Docs (Signal Press)</a>
+    <a class="mode-pill" href="./signal-gallery.html">Gallery</a>
+    <a class="mode-pill" href="../../index.html">Book</a>
+  </nav>
   <h1>Signal Slide Studio</h1>
   <div class="sub">Eight archetypes. Two editions. Type the talking point, get the slide. Text is real vector type, so it stays crisp and editable.</div>
 
@@ -92,12 +105,12 @@ Onboarding drag | Every new hire rebuilds context that already existed.</textare
   <div class="grp">DECK</div>
   <div class="row"><button id="add" style="margin:0">Add slide to deck</button><button id="upd" style="margin:0">Update selected</button></div>
   <ol id="decklist"></ol>
-  <div class="row"><button id="pptx" style="margin:0;border-color:var(--cyan)">Export PPTX</button><button id="clear" style="margin:0">Clear</button></div>
+  <div class="row"><button id="pptx" style="margin:0;border-color:var(--cyan)">Export PPTX</button><button id="to-docs" style="margin:0;border-color:var(--pink);background:rgba(240,36,92,.18);color:#fff;font-weight:700">Send to Docs</button><button id="clear" style="margin:0">Clear</button></div>
   <div class="hint" id="deckhint">Talking points also go into the speaker notes.</div>
 </aside>
 <main>
   <div class="bar"><b id="lbl"></b><code id="call"></code>
-    <div class="sp"><button id="svgb">SVG</button><button id="pngb">PNG 2x</button></div></div>
+    <div class="sp"><a class="mode-pill docs" href="../press/index.html" style="padding:7px 12px">Switch to Docs (Signal Press)</a><button id="svgb">SVG</button><button id="pngb">PNG 2x</button></div></div>
   <div class="stage" id="stage"></div>
 </main>
 <script>
@@ -2987,6 +3000,28 @@ document.getElementById('pptx').onclick=async()=>{
     await pres.writeFile({ fileName:'signal-deck.pptx' });
   } catch(e){ alert('Export failed: '+e.message); }
   btn.textContent='Export PPTX'; btn.disabled=false;
+};
+
+document.getElementById('to-docs').onclick=()=>{
+  const srcSlides = DECK.length ? DECK : [snapshot()];
+  const first = srcSlides[0];
+  const payload = {
+    schema: 'signal-handoff-v1',
+    deckTitle: (first && first.content && first.content.title) ? first.content.title : 'Signal Slide Studio Deck',
+    theme: (first && first.edition === 'dark') ? 'console' : 'blueprint',
+    market: 'NL/BE',
+    updatedAt: new Date().toISOString().slice(0, 10),
+    slides: srcSlides.map((s, idx) => ({
+      id: 'ss_' + (idx + 1),
+      eyebrow: (s.content && s.content.eyebrow) ? s.content.eyebrow : ('SLIDE ' + (idx + 1)),
+      title: (s.content && s.content.title) ? s.content.title : ('Slide ' + (idx + 1)),
+      body: ((s.content && s.content.callouts) || []).map(p => (p.head ? p.head + ': ' : '') + (p.body || '')).join('\n\n') || 'Slide content handoff.',
+      callout: (s.content && s.content.verdict) ? (s.content.verdict + (s.content.sub ? ' (' + s.content.sub + ')' : '')) : undefined,
+      heroId: s.hero || 'H01'
+    }))
+  };
+  try { localStorage.setItem('signal_press_handoff_v1', JSON.stringify(payload)); } catch(_){}
+  window.location.href = '../press/index.html';
 };
 
 buildParams(); draw(); renderList();

@@ -11,14 +11,22 @@
   --ui: 1;                      /* UI scale: Small 0.9, Medium 1.05, Large 1.25 */--bg:#0B0C10;--card:#15171F;--card2:#1E2230;--line:#2A2E3A;--txt:#fff;--mist:#B9C0CE;--faint:#7A828F;--pink:#F0245C;--cyan:#21E0DC}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:Carlito,Calibri,system-ui,sans-serif;font-size:13px;
-  display:grid;grid-template-columns:180px 1fr 290px;grid-template-rows:46px 1fr;height:100vh;overflow:hidden}
-header{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--card)}
-header .brand{font-weight:700;letter-spacing:1px;margin-right:8px}
-header .sp{margin-left:auto;display:flex;gap:6px}
+  display:grid;grid-template-columns:180px 1fr 290px;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:46px;padding:5px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+header .brand{font-weight:700;letter-spacing:1px;margin-right:4px}
+header .mode-nav{display:inline-flex;align-items:center;gap:4px;padding:2px;background:#0B0C10;border:1px solid var(--line);border-radius:7px;margin-right:6px}
+header .mode-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:5px;font-size:11.5px;font-weight:700;text-decoration:none;color:var(--mist);border:1px solid transparent;white-space:nowrap}
+header .mode-pill:hover{color:var(--txt);border-color:var(--cyan)}
+header .mode-pill.on{background:var(--card2);color:var(--cyan);border-color:var(--cyan)}
+header .mode-pill.docs{color:#fff;background:rgba(240,36,92,.16);border-color:rgba(240,36,92,.55)}
+header .mode-pill.docs:hover{background:var(--pink);border-color:var(--pink);color:#fff}
+header .sp{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 button,select,input,textarea{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:5px;font:inherit;padding:5px 9px}
 button{cursor:pointer}button:hover{border-color:var(--cyan)}
 button.on{border-color:var(--cyan);color:var(--cyan)}
 button.pri{border-color:var(--cyan);color:var(--cyan)}
+button.docs-handoff{border-color:var(--pink);background:rgba(240,36,92,.18);color:#fff;font-weight:700}
+button.docs-handoff:hover{background:var(--pink);border-color:var(--pink)}
 .ico{padding:5px 8px;min-width:32px}
 aside{overflow:auto;padding:8px}
 #slides{border-right:1px solid var(--line)}
@@ -82,6 +90,7 @@ input[type=range]::-moz-range-thumb{ width: calc(17px * var(--ui)); height: calc
   body{display:flex;flex-direction:column}
   .desktop-notice{display:block}
   header{flex-wrap:wrap;padding:8px 10px;height:auto}
+  header .mode-nav{flex-wrap:wrap;width:100%}
   header .sp{margin-left:0;flex-wrap:wrap;width:100%}
   #slides,#right{border:none;border-top:1px solid var(--line);max-height:260px;width:100%}
   main{min-height:240px;padding:10px;width:100%;overflow-x:hidden}
@@ -91,6 +100,13 @@ input[type=range]::-moz-range-thumb{ width: calc(17px * var(--ui)); height: calc
 
 <header>
   <span class="brand">SIGNAL STUDIO</span>
+  <nav class="mode-nav" aria-label="Signal Surface Switcher">
+    <span class="mode-pill on" aria-current="page">Slides (16:9)</span>
+    <a class="mode-pill docs" href="../press/index.html" title="Switch to Signal Press A4 Document Designer (DOCX, Google Docs, PDF, Email HTML)">Docs (Signal Press)</a>
+    <a class="mode-pill" href="./signal-slide-studio.html" title="Open parametric 16:9 Slide Template Studio">Templates</a>
+    <a class="mode-pill" href="./signal-gallery.html" title="Browse Signal Asset Gallery">Gallery</a>
+    <a class="mode-pill" href="../../index.html" title="Back to Architecture Book">Book</a>
+  </nav>
   <label style="font-size:11px;opacity:.7;margin-right:4px">UI</label>
   <select id="uiscale" title="Control size" style="max-width:78px">
     <option value="0.9">S</option>
@@ -141,6 +157,7 @@ input[type=range]::-moz-range-thumb{ width: calc(17px * var(--ui)); height: calc
     <button id="save">Save</button>
     <button id="load">Open</button>
     <input type="file" id="file-json" accept=".json" style="display:none">
+    <button class="docs-handoff" id="to-docs" title="Convert current slides into an editable A4 document in Signal Press">Send to Docs</button>
     <button class="pri" id="pptx">Export PPTX</button>
     <button id="present" title="Present. Arrow keys move, Esc leaves.">Present</button>
     <button id="png" title="This slide as a PNG">PNG</button>
@@ -5359,6 +5376,10 @@ window.addEventListener("resize", () => { fit(); drawHandles(); });
 function dl(name, blob){ const u = URL.createObjectURL(blob); const a = document.createElement("a");
   a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u); }
 document.getElementById("save").onclick = () => dl("signal-deck.json", new Blob([JSON.stringify(DECK, null, 1)], { type:"application/json" }));
+document.getElementById("to-docs").onclick = () => {
+  try { localStorage.setItem("signal_press_handoff_v1", JSON.stringify(DECK)); } catch(_){}
+  window.location.href = "../press/index.html";
+};
 document.getElementById("load").onclick = () => document.getElementById("file-json").click();
 document.getElementById("file-json").onchange = e => {
   const f = e.target.files[0]; if(!f) return;

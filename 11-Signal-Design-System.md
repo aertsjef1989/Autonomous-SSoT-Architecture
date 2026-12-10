@@ -6,10 +6,12 @@
 
 ## 1. Launch Live (GitHub Pages)
 
-Both applications are zero-install, standalone HTML builds running directly in your browser:
+All Signal editors are zero-install, standalone browser builds with built-in surface switching between `16:9` Slides and `A4` Docs:
 
-* **[Launch Signal Studio](signal/02_studio/signal-studio.html)**: Full canvas editor with 6 switchable themes, 56 vector devices, 41 templates, and native `.pptx` export.
-* **[Launch Signal Gallery](signal/02_studio/signal-gallery.html)**: Interactive browser for the 56-machine visual vocabulary and template library.
+* **[Launch Signal Studio (16:9 Slides)](signal/02_studio/signal-studio.html)**: Full canvas slide editor with 6 switchable themes, vector devices, 41 templates, native `.pptx` export, and one-click `Send to Docs` handoff into Signal Press.
+* **[Launch Signal Press (A4 Docs)](signal/press/index.html)**: Companion portrait `A4` document designer targeting editable `.docx`, Google Docs, selectable-text Dark/Light PDF, inline-CSS Email HTML, and Markdown.
+* **[Launch Signal Slide Studio (Parametric Templates)](signal/02_studio/signal-slide-studio.html)**: Fast talking-point-to-slide archetype composer with `.pptx` and `Send to Docs` handoff.
+* **[Launch Signal Gallery](signal/02_studio/signal-gallery.html)**: Interactive browser for the Signal machine visual vocabulary and template library.
 
 ---
 
