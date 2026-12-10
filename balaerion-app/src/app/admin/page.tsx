@@ -82,7 +82,8 @@ export default function AdminGrantsAndSyncPage() {
   const [callsBudget, setCallsBudget] = useState(25);
   const [ttlHours, setTtlHours] = useState(48);
   const [statusMsg, setStatusMsg] = useState('');
-  const [minted, setMinted] = useState<{ code: string; redeemFragmentUrl: string; expiresAt: string } | null>(null);
+  const [copyMsg, setCopyMsg] = useState('');
+  const [minted, setMinted] = useState<{ code: string; redeemFragmentUrl: string; manualUrl?: string; expiresAt: string } | null>(null);
 
   const [syncForce, setSyncForce] = useState(false);
   const [syncCategoryHint, setSyncCategoryHint] = useState('Formats_and_Tools');
@@ -320,9 +321,11 @@ export default function AdminGrantsAndSyncPage() {
       setStatusMsg(data.error || 'Failed to mint grant.');
       return;
     }
+    setCopyMsg('');
     setMinted({
       code: data.code,
       redeemFragmentUrl: data.redeemFragmentUrl,
+      manualUrl: data.manualUrl,
       expiresAt: data.expiresAt,
     });
     setSendToEmail('');
@@ -574,7 +577,51 @@ export default function AdminGrantsAndSyncPage() {
             <p style={{ margin: '4px 0', fontSize: 13.5 }}>
               <strong>Fragment URL:</strong> <code>{minted.redeemFragmentUrl}</code>
             </p>
+            <p style={{ margin: '4px 0', fontSize: 13.5 }}>
+              <strong>User Manual:</strong>{' '}
+              <code>
+                {minted.manualUrl ||
+                  (typeof window !== 'undefined' ? `${window.location.origin}/manual` : '/manual')}
+              </code>
+            </p>
             <p style={{ margin: '4px 0', fontSize: 12.5, color: '#B9C0CE' }}>Expires: {minted.expiresAt}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 10 }}>
+              <button
+                type="button"
+                onClick={async () => {
+                  const resolvedManualUrl =
+                    minted.manualUrl ||
+                    (typeof window !== 'undefined' ? `${window.location.origin}/manual` : '/manual');
+                  const packet = [
+                    'Systems Design Portfolio Workspace - Live Grant & User Manual Packet',
+                    `1-Click Redeem URL (fragment keeps code private): ${minted.redeemFragmentUrl}`,
+                    `Manual Grant Code: ${minted.code}`,
+                    `Operator & Reviewer User Manual: ${resolvedManualUrl}`,
+                    `Expires: ${minted.expiresAt}`,
+                    'Note: Replay Mode works immediately without a code; redeem the grant only when testing live AI prompts or Signal exports.',
+                  ].join('\n');
+                  try {
+                    await navigator.clipboard.writeText(packet);
+                    setCopyMsg('Invite + User Manual packet copied to clipboard.');
+                  } catch {
+                    setCopyMsg('Clipboard unavailable; copy the URLs above manually.');
+                  }
+                }}
+                style={{
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  border: '1px solid rgba(33, 224, 220, 0.45)',
+                  background: 'rgba(33, 224, 220, 0.14)',
+                  color: '#21E0DC',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Copy Invite + User Manual Packet
+              </button>
+              {copyMsg ? <span style={{ fontSize: 12.5, color: '#34D399' }}>{copyMsg}</span> : null}
+            </div>
           </div>
         ) : null}
       </section>

@@ -267,6 +267,44 @@ export default function RedeemGrantPage() {
         </div>
       ) : null}
 
+      <div
+        style={{
+          marginBottom: 20,
+          padding: '12px 16px',
+          borderRadius: 12,
+          background: '#11141B',
+          border: '1px solid #232836',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ fontSize: 13.5, color: '#B9C0CE' }}>
+          <strong style={{ color: '#F3F4F6' }}>First time in the workspace?</strong> Read the quick-start controls, Replay vs. Grant quotas, and all 14 SSoT commands before redeeming.
+        </div>
+        <a
+          href="/manual"
+          style={{
+            display: 'inline-block',
+            maxWidth: '100%',
+            boxSizing: 'border-box',
+            padding: '7px 12px',
+            borderRadius: 8,
+            background: 'rgba(33, 224, 220, 0.14)',
+            border: '1px solid rgba(33, 224, 220, 0.45)',
+            color: '#21E0DC',
+            fontSize: 13,
+            fontWeight: 600,
+            textDecoration: 'none',
+            textAlign: 'center',
+          }}
+        >
+          Open Operator & Reviewer User Manual
+        </a>
+      </div>
+
       {/* Live Grant Budget Status (E12) */}
       <section
         aria-label="Grant Session Status"

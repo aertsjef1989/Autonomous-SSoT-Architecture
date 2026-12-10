@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
   const origin = request.nextUrl.origin;
   const redeemFragmentPath = `/redeem#code=${encodeURIComponent(issued.code)}`;
   const redeemFragmentUrl = `${origin}${redeemFragmentPath}`;
+  const manualUrl = `${origin}/manual`;
 
   const recipientEmail = typeof body.sendToEmail === 'string' ? body.sendToEmail.trim() : '';
   let emailDispatched = false;
@@ -77,6 +78,7 @@ export async function POST(request: NextRequest) {
                 `1-Click Redeem Link (code stays in URL fragment): ${redeemFragmentUrl}`,
                 `Manual Grant Code: ${issued.code}`,
                 `Quota: ${callsBudget} live calls (${tokenBudgetWeighted} weighted tokens) · Expires: ${issued.expiresAt}`,
+                `Operator & Reviewer User Manual: ${manualUrl}`,
                 '',
                 'Confidentiality note: use synthetic test inputs only; never submit real client or personal data.',
               ].join('\n'),
@@ -106,6 +108,7 @@ export async function POST(request: NextRequest) {
       expiresAt: issued.expiresAt,
       redeemFragmentPath,
       redeemFragmentUrl,
+      manualUrl,
       emailDispatched,
       emailNotice: emailNotice || undefined,
     },

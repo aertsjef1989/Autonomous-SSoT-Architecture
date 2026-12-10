@@ -32,6 +32,12 @@ const cards = [
     tag: 'DOCX · Google Docs · PDF · Email',
     desc: 'A4 document designer with 70 hero devices, rich comparison/timeline/checklist blocks, removable AI Assist, and blocking lint.',
   },
+  {
+    href: '/manual',
+    title: 'Operator & Reviewer User Manual',
+    tag: 'RTFM · Access Modes · 14 Commands · Signal Press Export',
+    desc: 'Complete step-by-step field manual covering Replay Mode, Single-Use Grants, all 23 AI personas, 8 OSINT collectors, Syndicate lab, and 1-click Signal Press export.',
+  },
 ];
 
 export default function HomePage() {
@@ -41,7 +47,10 @@ export default function HomePage() {
         Systems Design Portfolio: Interactive Workspace
       </h1>
       <p style={{ color: '#B9C0CE', maxWidth: '780px', lineHeight: 1.6, marginBottom: '16px' }}>
-        All three architecture pillars and both Signal design tools run inside one unlisted workspace. Visitors can browse every surface in Replay Mode without an account; single-use grants unlock on <Link href="/redeem" style={{ color: '#21E0DC' }}>/redeem</Link>, and the unlocked <Link href="/admin" style={{ color: '#21E0DC' }}>/admin</Link> Owner session enables unlimited Live LLM, Drive SSoT, and Syndicate feeds.
+        All three architecture pillars and both Signal design tools run inside one unlisted workspace. Start with the{' '}
+        <Link href="/manual" style={{ color: '#21E0DC' }}>Operator & Reviewer User Manual</Link> (/manual), browse every surface in Replay Mode without an account, unlock single-use grants on{' '}
+        <Link href="/redeem" style={{ color: '#21E0DC' }}>/redeem</Link>, or open the{' '}
+        <Link href="/admin" style={{ color: '#21E0DC' }}>/admin</Link> Owner session for unlimited Live LLM, Drive SSoT, and Syndicate feeds.
       </p>
       <div
         style={{

@@ -3,6 +3,7 @@
 ## Portfolio Overview
 * [Executive Summary](README.md)
 * [Architecture Flow](ARCHITECTURE_FLOW.md)
+* [User Manual](USER_MANUAL.md)
 
 ## Pillar I · Autonomous SSoT
 * [I. Business Case & ROI](01-Business-Case-and-ROI.md)

@@ -22,6 +22,7 @@ Scaling high-compliance operations across dozens of countries fails in four pred
 1. **[Interactive SSoT Governance & Failure-Mode Demo](demo/index.html)** (`Prototype`): Trigger the "register is lying" async-publish bug, test the Day-30 archive clock, and inspect synthetic admin telemetry in 60 seconds.
 2. **[Portfolio Architecture Topology & Cross-Pillar Flow](ARCHITECTURE_FLOW.md)** (`Implemented`): See how SSoT, Balaerion, Syndicate, Signal Studio, and Signal Press connect on one responsive diagram.
 3. **[12 Architecture Decision Records](12-Architecture-Decision-Records.md) & [Offline Signal Press Designer](signal/press/index.html)** (`Designed` / `Implemented`): Read what breaks if any guardrail is simplified, then test client-side A4 `.docx` / PDF / Email HTML linting directly in your browser.
+4. **[Operator & Reviewer User Manual](USER_MANUAL.md)** (`Implemented`): Full step-by-step guide covering Replay Mode vs. Single-Use Grants, all 14 SSoT commands, 23 Balaerion personas, 8 passive OSINT collectors, Syndicate modeling, and Signal export workflows (also bundled at `/manual` in the live workspace).
 
 ## Portfolio Overview
 

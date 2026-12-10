@@ -182,6 +182,7 @@ export async function POST(request: NextRequest) {
             `Redeem link (code stays in URL fragment): ${redeemFragmentUrl}`,
             `Manual code: ${issued.code}`,
             `Expires: ${issued.expiresAt}`,
+            `Operator & Reviewer User Manual: ${origin}/manual`,
             '',
             'Synthetic data only: never paste real client, employer, or personal data into Live AI prompts.',
             'If you did not request this email, ignore it; your address was not stored in our database.',

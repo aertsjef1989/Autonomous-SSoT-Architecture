@@ -32,6 +32,7 @@ export const metadata: Metadata = {
 
 const navLinks = [
   { href: '/', label: 'Hub' },
+  { href: '/manual', label: 'User Manual' },
   { href: '/ssot', label: 'SSoT Wiki' },
   { href: '/balaerion', label: 'Balaerion' },
   { href: '/syndicate', label: 'Syndicate' },
