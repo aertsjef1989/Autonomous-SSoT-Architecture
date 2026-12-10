@@ -4,6 +4,9 @@
 
 > **Simulation Disclaimer:** Educational probability, risk-calibration, and unit-accounting prototype operating strictly on synthetic clubs (or read-only public match schedules in the private workspace) and non-monetary **virtual units (`VU`)**. Zero real-money pooling, wagering, bookmaker execution, or financial custody.
 
+> **Security & EU Regulatory Alignment (`NIS2-Aligned (Art. 21 Baseline) / Enterprise Readiness`):** Syndicate aligns PostgreSQL RLS/RBAC, cryptographic auth, and its append-only `NUMERIC(18,6)` ledger with **NIS2 Art. 21(2)(b),(i),(j)** and **GDPR / PT Lei 58/2019 & Lei 41/2004** (EU region pinning, zero passive cookies, and non-regulated private `VU` analytics/tipgame scope outside PSD3/SRIJ).
+> See [Security & EU Regulatory Alignment](../SECURITY_AND_EU_COMPLIANCE.md) for the cross-pillar **Implemented** vs. **Reference Pattern** control matrix and out-of-scope boundaries.
+
 ---
 
 ## 1. The Problem & Target Outcome

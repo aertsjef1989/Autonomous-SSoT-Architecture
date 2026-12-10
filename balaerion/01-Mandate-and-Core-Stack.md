@@ -2,6 +2,9 @@
 
 **Focus:** Dual-Mode AI Workspace (Everyday Assistant + ProspectHub Multi-Persona Showcase), 12-Provider Card-Free Routing & Architectural Trade-Offs · **Status:** Prototype + Designed
 
+> **Security & EU Regulatory Alignment (`NIS2-Aligned (Art. 21 Baseline) / Enterprise Readiness`):** Balaerion maps lane-isolated EU failover, pre-dispatch PII/HMAC controls, **GDPR** EU-sovereign routing, **EU AI Act Art. 50** transparency, and **EU Data Act** zero-egress portability (plus EU VPS / Hetzner reference hosting) to **NIS2 Art. 21(2)(c),(e),(h)**.
+> See [Security & EU Regulatory Alignment](../SECURITY_AND_EU_COMPLIANCE.md) for the cross-pillar **Implemented** vs. **Reference Pattern** control matrix and out-of-scope boundaries.
+
 ![Responsive Signal architecture diagram of Balaerion's dual-mode serverless AI gateway showing Mode A Standalone Multi-LLM Workbench and Mode B ProspectHub GTM Suite routing into 9 general card-free providers and 3 sovereign EU providers.](../assets/balaerion-01-dual-mode.svg)
 
 ---

@@ -2,6 +2,9 @@
 
 **Status:** `Designed` (Parameterized Reference Model)
 
+> **Security & EU Regulatory Alignment (`NIS2-Aligned (Art. 21 Baseline) / Enterprise Readiness`):** Pillar I enforces Git version-controlled documentation-as-code, pull-request and `CODEOWNERS` change governance, and deterministic CI audit gates mapped to **NIS2 Art. 21(2)(a),(f)**.
+> See [Security & EU Regulatory Alignment](SECURITY_AND_EU_COMPLIANCE.md) for the cross-pillar **Implemented** vs. **Reference Pattern** control matrix and out-of-scope boundaries.
+
 ## 1. Purpose and Modeling Principle
 To keep this architecture portfolio transferable and independently verifiable, all financial, operational, and sizing figures across this chapter and subsequent chapters use a single **standardized 100-seat, 40-market enterprise reference model** (`60` frontline `AGT` seats plus `40` QA, management, and admin seats) built on Lean Six Sigma DMADV methodology. No employer-specific or proprietary figures are used anywhere in the specification. Any reader can substitute their own seat count, market count, hourly rate, and search-time baseline into the formulas below.
 

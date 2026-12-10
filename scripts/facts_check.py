@@ -23,6 +23,7 @@ def collect_targets(root: str) -> list[str]:
         "SUMMARY.md",
         "ARCHITECTURE_FLOW.md",
         "USER_MANUAL.md",
+        "SECURITY_AND_EU_COMPLIANCE.md",
         "[0-9][0-9]-*.md",
         "balaerion/*.md",
         "syndicate/*.md",
