@@ -174,6 +174,12 @@ input[type=range]::-moz-range-thumb{ width: calc(17px * var(--ui)); height: calc
     <option value="roi_formula">ROI &amp; payback formula card</option>
     <option value="provenance_bar">verified provenance footer</option>
   </select>
+  <select id="preset-deck" title="Load a multi-slide executive case-study deck preset" style="max-width:154px">
+    <option value="">★ load deck preset</option>
+    <option value="global_ops_30_60_90">Global Ops 30/60/90 (5 slides)</option>
+    <option value="gdpr_ai_gateway">GDPR Two-Lane AI Router (4 slides)</option>
+    <option value="ssot_roi_healing">Autonomous SSoT &amp; ROI (4 slides)</option>
+  </select>
   <button class="ico" id="ins-img" title="Upload custom picture">🖼</button>
   <input type="file" id="file-img" accept="image/*" style="display:none">
   <button class="ico" id="z-front" title="Bring to front">⇧</button>
@@ -5713,6 +5719,23 @@ document.getElementById("ins-artifact").onchange = e => {
     ]
   };
   if (ARTIFACTS[k]) addMany(ARTIFACTS[k]());
+};
+document.getElementById("preset-deck").onchange = e => {
+  const k = e.target.value; e.target.value = "";
+  if (!k) return;
+  const PRESETS = {
+    global_ops_30_60_90: ["t-sys-jurisdictions","t-sys-roi-payback","t-sys-self-healing","t-sys-rollout-9stage","t-sys-cross-surface"],
+    gdpr_ai_gateway: ["t-sys-twolane","t-sys-hybrid-rag","t-sys-zero-trust","t-sys-incident-sla"],
+    ssot_roi_healing: ["t-sys-roi-payback","t-sys-self-healing","t-sys-hybrid-rag","t-sys-rollout-9stage"]
+  };
+  if (!PRESETS[k]) return;
+  push();
+  DECK.theme = "console";
+  DECK.custom = null;
+  const thSel = document.getElementById("theme");
+  if (thSel) thSel.value = "console";
+  DECK.slides = PRESETS[k].map(tid => fromTemplate(tid));
+  cur = 0; sel = []; drawAll();
 };
 document.getElementById("ins-mark").onclick = () => add({ type:"mark", x:0.6, y:6.4, w:0.22, h:0.22 });
 document.getElementById("ins-callout").onclick = () => add({ type:"callout", x:3, y:2.5, w:5, h:1.5, kind:"key", label:"Key point", text:"The one thing they must not miss.", size:14 });

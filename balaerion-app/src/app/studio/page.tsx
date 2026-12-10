@@ -17,6 +17,48 @@ const STUDIO_HERO_IDS = [
   ...Array.from({ length: 70 }, (_, i) => `H${String(i + 1).padStart(2, '0')}`),
 ];
 
+const GLOBAL_OPS_ROLLOUT_DECK: SignalHandoffPayload = {
+  schema: 'signal-handoff-v1',
+  deckTitle: 'Multi-Jurisdiction Global Operations & Compliance Rollout (30/60/90-Day Plan)',
+  theme: 'console',
+  market: 'GLOBAL',
+  updatedAt: '2026-12-10',
+  slides: [
+    {
+      id: 'gor-1',
+      eyebrow: 'DISTRIBUTED SCALE',
+      title: 'Canonical Global Core with Country-Scoped Edge Inheritance',
+      body: 'Separate 55 shared global templates from 75 country-scoped local playbooks across 40 jurisdictions (3,055 public nodes) using entity-first inScope() RBAC.',
+      callout: 'Adding a 41st country instantiates deterministic local templates without mutating global rules.',
+      heroId: 'H64',
+    },
+    {
+      id: 'gor-2',
+      eyebrow: 'DAYS 1 TO 30 · FOUNDATION',
+      title: 'Normalized 11-Table Schema & Move-Then-Confirm Atomicity',
+      body: 'Lock T1..T10 relational governance metadata and enforce move-then-confirm publish integrity so broken links or silent unowned docs cannot propagate across async teams.',
+      callout: 'Zero SaaS KMS license fees; 98.2% cut in metered automation runs via single daily SC-002 scan.',
+      heroId: 'H65',
+    },
+    {
+      id: 'gor-3',
+      eyebrow: 'DAYS 31 TO 60 · EU AI GOVERNANCE',
+      title: 'Fail-Closed Two-Lane AI Router & Pre-Dispatch PII Gate',
+      body: 'Isolate EU-scoped HR/compliance synthesis inside Mistral/OVHcloud sovereign endpoints while blocking VAT, IBAN, and personal email identifiers pre-socket (HTTP 403).',
+      callout: 'Strict zero eu -> general spillover; throttled EU endpoints fail closed to local Replay.',
+      heroId: 'H57',
+    },
+    {
+      id: 'gor-4',
+      eyebrow: 'DAYS 61 TO 90 · EXEC ARTIFACTS',
+      title: 'Grounded Hybrid RAG -> 1-Click Slides (16:9) & Docs (A4)',
+      body: 'Surface [DOC_ID] citations and Day-30 REVIEW_DUE banners inside conversational workflows, compiling executive DOCX, Google Docs, PDF, and PPTX briefs under blocking lint.',
+      callout: 'Every quantitative claim binds to a verified source_id before any bytes leave the browser.',
+      heroId: 'H70',
+    },
+  ],
+};
+
 export default function StudioHandoffPage() {
   const [deck, setDeck] = useState<SignalHandoffPayload>(DEFAULT_HANDOFF_DECK);
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
@@ -205,6 +247,26 @@ export default function StudioHandoffPage() {
           }}
         >
           + Add Slide
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setDeck(GLOBAL_OPS_ROLLOUT_DECK);
+            setActiveSlideIdx(0);
+            setStatus('Loaded Multi-Jurisdiction Global Ops & Compliance 30/60/90 preset (4 slides).');
+          }}
+          style={{
+            padding: '10px 14px',
+            minHeight: 44,
+            borderRadius: 8,
+            border: '1px solid rgba(33, 224, 220, 0.45)',
+            background: '#11141B',
+            color: '#21E0DC',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          Load 30/60/90 Global Ops Preset
         </button>
         <select
           aria-label="Deck Theme"

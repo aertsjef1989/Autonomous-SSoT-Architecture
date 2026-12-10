@@ -127,7 +127,7 @@ with sync_playwright() as p:
     browser.close()
 `;
 execFileSync('python3', ['-c', pyScript, JSON.stringify(pdfJobs)], { stdio: 'inherit' });
-console.log(`Generated I15 Replay samples in ${SAMPLES_DIR} (${pdfJobs.length} PDFs + 6 DOCX + 6 Email HTML + 6 MD).`);
+console.log(`Generated I15 Replay samples in ${SAMPLES_DIR} (${pdfJobs.length} PDFs + ${PRESS_TEMPLATES.length} DOCX + ${PRESS_TEMPLATES.length} Email HTML + ${PRESS_TEMPLATES.length} MD).`);
 
 // 2. Build standalone static offline GitHub Pages bundle (I21, D10)
 await esbuild.build({

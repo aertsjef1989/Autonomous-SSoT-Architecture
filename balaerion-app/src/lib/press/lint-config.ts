@@ -99,6 +99,7 @@ export const PRESS_LINT_CONFIG: PressLintConfig = {
     'tpl-integration-guide': ['Prerequisites', 'Implementation Steps', 'Verification'],
     'tpl-playbook-page': ['Operational Answer', 'Guardrails'],
     'tpl-executive-report': ['Executive Summary', 'Findings', 'Recommendations'],
+    'tpl-global-ops-rollout': ['Executive Summary', '30/60/90-Day Rollout', 'Verification'],
   },
   allowedExportsByTemplate: {
     'tpl-one-pager': ['docx', 'gdocs_docx', 'pdf_dark', 'pdf_light', 'email_html', 'markdown'],
@@ -107,6 +108,7 @@ export const PRESS_LINT_CONFIG: PressLintConfig = {
     'tpl-integration-guide': ['email_html', 'docx', 'gdocs_docx', 'markdown'],
     'tpl-playbook-page': ['docx', 'gdocs_docx', 'pdf_dark', 'pdf_light', 'email_html', 'markdown'],
     'tpl-executive-report': ['docx', 'gdocs_docx', 'pdf_dark', 'pdf_light', 'email_html', 'markdown'],
+    'tpl-global-ops-rollout': ['docx', 'gdocs_docx', 'pdf_dark', 'pdf_light', 'email_html', 'markdown'],
   },
   nlCityOrRadiusPatterns: [
     /\b(?:amsterdam|rotterdam|utrecht|den\s+haag|the\s+hague|eindhoven|groningen|tilburg|almere|breda|nijmegen|haarlem|arnhem|maastricht)\b/i,

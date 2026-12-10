@@ -34,6 +34,7 @@ Every shipped template uses synthetic calibration entities (`*.example`) and enf
 | **4. Technical Integration Guide** | Client | Prerequisites, server-side `event_id` deduplication steps, verification threshold table | Email HTML, DOCX, Google Docs, Markdown *(PDF blocked)* |
 | **5. SSoT Operational Playbook** | Internal | Literal answer-first summary, numbered sequence, Mover protocol guardrail quote | DOCX, Google Docs, PDF (Dark/Light), Email HTML, Markdown |
 | **6. Architecture & Governance Report** | Internal | Cover emblem, auto-generated table of contents, executive summary, page break, audit telemetry table | DOCX, Google Docs, PDF (Dark/Light), Email HTML, Markdown |
+| **7. Global Ops & Compliance 30/60/90 Rollout** | Internal | Device `H64` cover visual, before/after delta strip, comparison matrix, `30/60/90` roadmap, verification gates | DOCX, Google Docs, PDF (Dark/Light), Email HTML, Markdown |
 
 ---
 
@@ -71,6 +72,7 @@ Every shipped template is pre-rendered from synthetic calibration fixtures (`*.e
 | **4. Technical Integration Guide** *(Client)* | [tpl-integration-guide.docx](signal/press/press-samples/tpl-integration-guide.docx) | *(Blocked by client lint)* | *(Blocked by client lint)* | [Email HTML](signal/press/press-samples/tpl-integration-guide-email.html) · [MD](signal/press/press-samples/tpl-integration-guide.md) |
 | **5. SSoT Operational Playbook** | [tpl-playbook-page.docx](signal/press/press-samples/tpl-playbook-page.docx) | [tpl-playbook-page-dark.pdf](signal/press/press-samples/tpl-playbook-page-dark.pdf) | [tpl-playbook-page-light.pdf](signal/press/press-samples/tpl-playbook-page-light.pdf) | [Email HTML](signal/press/press-samples/tpl-playbook-page-email.html) · [MD](signal/press/press-samples/tpl-playbook-page.md) |
 | **6. Architecture & Governance Report** (`2` pages) | [tpl-executive-report.docx](signal/press/press-samples/tpl-executive-report.docx) | [tpl-executive-report-dark.pdf](signal/press/press-samples/tpl-executive-report-dark.pdf) | [tpl-executive-report-light.pdf](signal/press/press-samples/tpl-executive-report-light.pdf) | [Email HTML](signal/press/press-samples/tpl-executive-report-email.html) · [MD](signal/press/press-samples/tpl-executive-report.md) |
+| **7. Global Ops & Compliance 30/60/90 Rollout** (`2` pages) | [tpl-global-ops-rollout.docx](signal/press/press-samples/tpl-global-ops-rollout.docx) | [tpl-global-ops-rollout-dark.pdf](signal/press/press-samples/tpl-global-ops-rollout-dark.pdf) | [tpl-global-ops-rollout-light.pdf](signal/press/press-samples/tpl-global-ops-rollout-light.pdf) | [Email HTML](signal/press/press-samples/tpl-global-ops-rollout-email.html) · [MD](signal/press/press-samples/tpl-global-ops-rollout.md) |
 
 ---
 
@@ -88,5 +90,5 @@ Every shipped template is pre-rendered from synthetic calibration fixtures (`*.e
 | Verification Gate | Method | Verified Result |
 | :--- | :--- | :--- |
 | **DOCX / LibreOffice / PDF Parity (`G12`)** | Headless Chromium PDF render + LibreOffice `--headless --convert-to pdf` on generated `.docx` + OOXML XML inspection | `tpl-one-pager` = `1` page across Dark PDF, Light PDF, and LibreOffice `.docx -> .pdf`; `tpl-executive-report` = `2` pages; `0` `<w:txbxContent>` floating textboxes; `16/16` WCAG AA foreground/background pairs `>= 4.5:1`. |
-| **Two-Way Blocking Lint (`G13`)** | Automated positive pass across all `6` templates + negative injection of `17` defect fixtures | `6/6` clean templates export (`0` errors); `17/17` planted violations (employer tokens, em/en dashes, unsourced KPIs, client PDF attempt, NL city targeting, daily spend) hard-block export. |
+| **Two-Way Blocking Lint (`G13`)** | Automated positive pass across all `7` templates + negative injection of `17` defect fixtures | `7/7` clean templates export (`0` errors); `17/17` planted violations (employer tokens, em/en dashes, unsourced KPIs, client PDF attempt, NL city targeting, daily spend) hard-block export. |
 | **Strict Offline Execution (`G14`)** | Playwright `context.set_offline(True)` network-socket monitor during edit, lint, dash normalizer, and export | `0` outbound network requests; `0` passive cookies; `localStorage` autosave off by default. |

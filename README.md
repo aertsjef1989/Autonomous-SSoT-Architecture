@@ -8,6 +8,16 @@
 ## About the Architect
 **Jef Aerts** is a systems architect and operational operator focused on structured knowledge governance, multi-provider AI gateway security, and deterministic data/accounting systems. This book presents three standalone architecture builds (SSoT, Balaerion, and Syndicate) plus the Signal design suite, emphasizing failure modes, design trade-offs, and automated verification over raw code dumps.
 
+## 60-Second Executive Tour (Built for Distributed Multi-Jurisdiction Operations)
+Scaling high-compliance operations across dozens of countries fails in four predictable ways: copy-paste handbook drift, cross-border AI data leakage, static outputs trapped inside chat threads, and uncalibrated heuristics. This portfolio demonstrates an integrated systems pattern solving all four without recurring SaaS license sprawl:
+
+| Operational Problem | Plain-English System Built Here | Portfolio Codename & Proof | Try It Right Now |
+| :--- | :--- | :--- | :--- |
+| **Multi-country policy & compliance drift across async teams** | **Global Core + Country-Scoped Edge Knowledge Register & Self-Healing Loop:** `1` canonical global register + `40` reference markets (`3,055` public nodes), `10` automated controls + `HB-001` external watchman, `98.2%` automation run cut, `EUR 198,000 to EUR 297,000 / year` modeled recovery (`100 seats`). | `Pillar I: Autonomous SSoT` | [Launch SSoT Demo](demo/index.html) |
+| **GDPR/PII exposure & vendor lock-in when deploying internal AI** | **Two-Lane Sovereign EU vs. General AI Router & Hybrid RAG Gateway:** Pre-socket PII firewall (`HTTP 403`), zero `eu -> general` spillover, `12` zero-card LLM providers, `8` OSINT collectors, `23` AI personas, `[DOC_ID]` citations, and `REVIEW_DUE` staleness banners. | `Pillar II: Balaerion & ProspectHub` | [Launch Balaerion Demo](balaerion/demo/index.html) |
+| **Operational decisions dying inside chat bubbles** | **Deterministic Browser Slide & Print-Document Compilers:** `104`-template, `70`-device `16:9` `.pptx` composer + lint-gated `A4` `.docx`, Google Docs, Dark/Light PDF, and inline Email HTML compiler (`0` passive cookies, `100%` offline core). | `Signal Studio & Signal Press` | [Open Studio](signal/02_studio/signal-studio.html) · [Open Press](signal/press/index.html) |
+| **Uncalibrated confidence claims & spreadsheet ledger dilution** | **Proper-Scoring Calibration Lab, Pre-Event Quorum Lock & Immutable Ledger:** `Brier` / `Log-Loss` verification, `1,000-path` Monte Carlo tail-risk simulation, `T - 15m` lock, and append-only PostgreSQL `NUMERIC(18,6)` `NAV` accounting. | `Pillar III: Syndicate Lab` | [Launch Syndicate Lab](syndicate/demo/index.html) |
+
 ### Start Here (3 Minutes)
 1. **[Interactive SSoT Governance & Failure-Mode Demo](demo/index.html)** (`Prototype`): Trigger the "register is lying" async-publish bug, test the Day-30 archive clock, and inspect synthetic admin telemetry in 60 seconds.
 2. **[Portfolio Architecture Topology & Cross-Pillar Flow](ARCHITECTURE_FLOW.md)** (`Implemented`): See how SSoT, Balaerion, Syndicate, Signal Studio, and Signal Press connect on one responsive diagram.

@@ -79,7 +79,7 @@ assert.equal(validatePressDocument({ schemaVersion: 'wrong' }).valid, false);
 const badImgDoc = PRESS_TEMPLATES[0].createDocument();
 badImgDoc.blocks.push({ id: 'bad-hero', type: 'hero_image', heroId: 'glyph', alt: '' });
 assert.equal(validatePressDocument(badImgDoc).valid, false, 'hero_image without alt text must fail validation');
-console.log('  PASS: 6/6 templates valid; 3/3 malformed payloads rejected.');
+console.log(`  PASS: ${PRESS_TEMPLATES.length}/${PRESS_TEMPLATES.length} templates valid; 3/3 malformed payloads rejected.`);
 
 console.log('=== [2/7] Golden Import/Export & Mismatch Report Tests ===');
 // Dynamically construct legacy 3-letter prefix so zero forbidden literal sits on disk (scripts/leak_gate.py clean)
@@ -155,6 +155,7 @@ for name, expected_lang, expect_img in [
     ("tpl-one-pager.docx", "en-GB", False),
     ("tpl-research-brief.docx", "nl-BE", True),
     ("tpl-executive-report.docx", "en-GB", True),
+    ("tpl-global-ops-rollout.docx", "en-GB", True),
 ]:
     p = f"{samples_dir}/{name}"
     with zipfile.ZipFile(p, "r") as z:
@@ -403,7 +404,7 @@ dashedDoc.blocks[1].text += ' Fast \u2014 and 10\u201320% cleaner.';
 assert.equal(runBlockingPreExportLint(dashedDoc).passed, false);
 const healedDoc = autoFixDashes(dashedDoc);
 assert.equal(runBlockingPreExportLint(healedDoc).passed, true);
-console.log(`  PASS: 6/6 clean templates allowed; ${defectCases.length}/${defectCases.length} planted defects blocked; autoFixDashes verified.`);
+console.log(`  PASS: ${PRESS_TEMPLATES.length}/${PRESS_TEMPLATES.length} clean templates allowed; ${defectCases.length}/${defectCases.length} planted defects blocked; autoFixDashes verified.`);
 
 console.log('=== [7/7] Bundle Size (<100KB gzip), Static Zero-AI-Assist, & Playwright Offline Zero-Network Proof ===');
 const entryJs = fs.readFileSync(path.join(STATIC_OUT, 'dist', 'entry.js'));
