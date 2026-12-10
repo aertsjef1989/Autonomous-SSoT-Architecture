@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 188" role="img" aria-labelledby="syn03-t syn03-d" style="max-width:100%;height:auto;display:block;background:#08090D;border-radius:10px;border:1px solid #232836;margin:16px 0 22px;">
+  <title id="syn03-t">Syndicate Five-State Selection Card Lifecycle and T-15m Quorum Lock</title>
+  <desc id="syn03-d">State machine showing PROPOSED, VOTING_OPEN, T-15m transition to LOCKED_PRE_KICKOFF or REJECTED_EXPIRED, and terminal 90-minute FT settlement states.</desc>
+  <defs>
+    <marker id="ac-syn03" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#21E0DC"/>
+    </marker>
+    <marker id="ap-syn03" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F0245C"/>
+    </marker>
+  </defs>
+  <rect x="28" y="24" width="170" height="92" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="28" y="24" width="170" height="4" rx="2" fill="#21E0DC"/>
+  <text x="42" y="48" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="700">1. PROPOSED</text>
+  <text x="42" y="70" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="700">Shin Edge &gt;= +2.5%</text>
+  <text x="42" y="90" text-anchor="start" fill="#8B95A5" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="400">Before T - 30m</text>
+  <text x="42" y="106" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600">1/4 Kelly &lt;= 5% VU</text>
+  <line x1="198" y1="70" x2="232" y2="70" stroke="#21E0DC" stroke-width="1.8" marker-end="url(#ac-syn03)"/>
+  <rect x="236" y="24" width="198" height="92" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="236" y="24" width="198" height="4" rx="2" fill="#21E0DC"/>
+  <text x="250" y="48" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="700">2. VOTING_OPEN</text>
+  <text x="250" y="70" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="700">1 Member = 1 Vote</text>
+  <text x="250" y="90" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="400">Turnout &gt;= 50% Quorum</text>
+  <text x="250" y="106" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="600">Approval &gt;= 60% Yes</text>
+  <line x1="434" y1="52" x2="478" y2="42" stroke="#21E0DC" stroke-width="1.8" marker-end="url(#ac-syn03)"/>
+  <line x1="434" y1="90" x2="478" y2="128" stroke="#F0245C" stroke-width="1.8" marker-end="url(#ap-syn03)"/>
+  <rect x="482" y="16" width="200" height="74" rx="8" fill="#171B24" stroke="#21E0DC" stroke-width="1.5"/>
+  <rect x="482" y="16" width="200" height="4" rx="2" fill="#21E0DC"/>
+  <text x="496" y="38" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700">3A. LOCKED_PRE_KICKOFF</text>
+  <text x="496" y="58" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="700">Frozen at T - 15m (DB NOW())</text>
+  <text x="496" y="76" text-anchor="start" fill="#8B95A5" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="400">Freezes NAV Mint/Burn Queue</text>
+  <rect x="482" y="106" width="200" height="62" rx="8" fill="#171B24" stroke="#F0245C" stroke-width="1.5"/>
+  <rect x="482" y="106" width="200" height="4" rx="2" fill="#F0245C"/>
+  <text x="496" y="128" text-anchor="start" fill="#F0245C" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700">3B. REJECTED_EXPIRED</text>
+  <text x="496" y="150" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="600">0.0000 VU Risk Committed</text>
+  <line x1="682" y1="53" x2="718" y2="53" stroke="#21E0DC" stroke-width="1.8" marker-end="url(#ac-syn03)"/>
+  <rect x="722" y="16" width="170" height="152" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="722" y="16" width="170" height="4" rx="2" fill="#21E0DC"/>
+  <text x="736" y="40" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700">4. FT SETTLEMENT</text>
+  <text x="736" y="64" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700">• SETTLED_GAIN</text>
+  <text x="736" y="88" text-anchor="start" fill="#F0245C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700">• SETTLED_LOSS</text>
+  <text x="736" y="112" text-anchor="start" fill="#B9C0CE" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600">• VOID_PUSH (&gt;48h)</text>
+  <text x="736" y="140" text-anchor="start" fill="#8B95A5" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="400">90-Min Regulation</text>
+  <text x="736" y="156" text-anchor="start" fill="#8B95A5" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="400">Idempotent Ledger Row</text>
+
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 208" role="img" aria-labelledby="syn02-t syn02-d" style="max-width:100%;height:auto;display:block;background:#08090D;border-radius:10px;border:1px solid #232836;margin:16px 0 22px;">
+  <title id="syn02-t">Four-Stage Dixon-Coles Correlated Poisson and Shin De-Vigging Pipeline</title>
+  <desc id="syn02-d">Visual summary of relative strength indexing, expected goal intensities, the Dixon-Coles 2x2 tau correlation kernel, and Shin 1993 insider overround removal.</desc>
+  <defs>
+    <marker id="ac-syn02" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#21E0DC"/>
+    </marker>
+    <marker id="ap-syn02" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F0245C"/>
+    </marker>
+  </defs>
+  <rect x="28" y="20" width="265" height="168" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="28" y="20" width="265" height="4" rx="2" fill="#21E0DC"/>
+  <text x="44" y="44" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700">STAGES 1 &amp; 2 · INTENSITIES</text>
+  <text x="44" y="66" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="700">Strength &amp; Venue Scaling</text>
+  <text x="44" y="92" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">alpha_i = clip(Atk_i / mu, 0.55..2.1)</text>
+  <text x="44" y="112" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">beta_i  = clip(Def_i / mu, 0.55..2.1)</text>
+  <text x="44" y="138" text-anchor="start" fill="#D8E0EA" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8" font-weight="400">lambda_H = mu * 1.10 * alpha_H * beta_A</text>
+  <text x="44" y="156" text-anchor="start" fill="#D8E0EA" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8" font-weight="400">lambda_A = mu * 0.94 * alpha_A * beta_H</text>
+  <text x="44" y="176" text-anchor="start" fill="#8B95A5" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="400">Clamped inside [0.35, 4.20] xG</text>
+  <line x1="293" y1="104" x2="323" y2="104" stroke="#21E0DC" stroke-width="1.8" marker-end="url(#ac-syn02)"/>
+  <rect x="327" y="20" width="266" height="168" rx="8" fill="#11141B" stroke="#F0245C" stroke-width="1.5"/>
+  <rect x="327" y="20" width="266" height="4" rx="2" fill="#F0245C"/>
+  <text x="343" y="44" text-anchor="start" fill="#F0245C" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700">STAGE 3 · DIXON-COLES (1997)</text>
+  <text x="343" y="66" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="700">Low-Score 2x2 Kernel (tau)</text>
+  <text x="343" y="92" text-anchor="start" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8" font-weight="600">tau(0,0) = 1 - lambda_H*lambda_A*rho</text>
+  <text x="343" y="112" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8" font-weight="600">tau(1,1) = 1 - rho   (inflated &gt; 1)</text>
+  <text x="343" y="132" text-anchor="start" fill="#B9C0CE" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8" font-weight="400">tau(1,0) = 1 + lambda_A*rho</text>
+  <text x="343" y="152" text-anchor="start" fill="#B9C0CE" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8" font-weight="400">tau(0,1) = 1 + lambda_H*rho</text>
+  <text x="343" y="176" text-anchor="start" fill="#F0245C" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="600">rho = -0.11 lifts Draw +2.2% on 9x9 grid</text>
+  <line x1="593" y1="104" x2="623" y2="104" stroke="#21E0DC" stroke-width="1.8" marker-end="url(#ac-syn02)"/>
+  <rect x="627" y="20" width="265" height="168" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="627" y="20" width="265" height="4" rx="2" fill="#21E0DC"/>
+  <text x="643" y="44" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700">STAGE 4 · SHIN (1993) DE-VIG</text>
+  <text x="643" y="66" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="700">Insider Vig Removal (z)</text>
+  <text x="643" y="92" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">Solves informed flow z in [0, 0.35)</text>
+  <text x="643" y="112" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">via 32-step bisection (&lt; 1e-9 err)</text>
+  <text x="643" y="136" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="600">Strips favorite-longshot bias</text>
+  <text x="643" y="156" text-anchor="start" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">Edge = P_DC - P_Shin (&gt;= +2.5%)</text>
+  <text x="643" y="176" text-anchor="start" fill="#8B95A5" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="400">Sizes 0.25x Kelly (max 5.0% NAV)</text>
+
+</svg>
