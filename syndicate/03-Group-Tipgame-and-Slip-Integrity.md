@@ -10,19 +10,7 @@
 
 Informal group chats produce ambiguous picks, selective memory, and post-lineup hindsight disputes. Syndicate enforces a deterministic 5-state lifecycle on every simulated matchday selection card (`slip`):
 
-```text
-[PROPOSED] --(Shin Edge >= +2.5% + 1/4 Kelly Cap)--> [VOTING_OPEN]
-                                                           |
-                     +-------------------------------------+-------------------------------------+
-                     | (T - 15m: Quorum < 50% or Yes < 60%)                                      | (T - 15m: Quorum >= 50% & Yes >= 60%)
-                     v                                                                           v
-             [REJECTED_EXPIRED]                                                         [LOCKED_PRE_KICKOFF]
-              (0.0000 VU Risk)                                                                   |
-                                                           +-------------------------------------+---------------------+
-                                                           | (FT Won)                            | (FT Lost)           | (Postponed > 48h)
-                                                           v                                     v                     v
-                                                    [SETTLED_GAIN]                        [SETTLED_LOSS]          [VOID_PUSH]
-```
+![Responsive Signal state machine diagram of the 5-state Syndicate selection card lifecycle: PROPOSED, VOTING_OPEN, T - 15m transition to LOCKED_PRE_KICKOFF or REJECTED_EXPIRED, and terminal 90-minute full-time settlement states.](../assets/syndicate-03-quorum-state-machine.svg)
 
 | State | Allowed Mutations | Server Clock & Database Guardrail |
 | :--- | :--- | :--- |

@@ -274,6 +274,25 @@
           </div>
           <span class="chip amber">1 DEGRADED · 0 HALTED</span>
         </div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--cyan);margin-bottom:8px;text-transform:uppercase;">ALL 10 AUTOMATED SELF-HEALING CONTROLS (5 SCANNERS + 5 EVENT DETECTORS) + HB-001 WATCHMAN</div>
+          <table>
+            <thead><tr><th>ID</th><th>Type</th><th>Schedule / Trigger</th><th>Control &amp; Fault Scope</th><th>Telemetry</th></tr></thead>
+            <tbody>
+              <tr><td class="mono" style="color:var(--cyan);">SC-001</td><td>Scanner</td><td>Daily 07:00 UTC</td><td>Metadata Integrity Scanner (F-001 to F-005)</td><td style="color:var(--cyan);">PASS</td></tr>
+              <tr><td class="mono" style="color:var(--cyan);">SC-002</td><td>Scanner</td><td>Daily 07:30 UTC</td><td>Daily Freshness &amp; Escalation Scan (F-006 to F-010 · 98.2% run cut)</td><td style="color:var(--cyan);">PASS</td></tr>
+              <tr><td class="mono" style="color:var(--cyan);">SC-003</td><td>Scanner</td><td>Nightly 02:00 UTC</td><td>Forward/Reverse State Reconciliation (F-027, F-028)</td><td style="color:var(--cyan);">PASS</td></tr>
+              <tr><td class="mono" style="color:var(--cyan);">SC-004</td><td>Scanner</td><td>Nightly 02:30 UTC</td><td>Container Permission Reconciliation (F-019, F-020)</td><td style="color:var(--cyan);">PASS</td></tr>
+              <tr><td class="mono" style="color:var(--cyan);">SC-005</td><td>Scanner</td><td>Daily 08:00 UTC</td><td>Expected Run Audit Scanner (F-011, F-012)</td><td style="color:var(--cyan);">PASS (4/4)</td></tr>
+              <tr><td class="mono" style="color:var(--amber);">DT-001</td><td>Detector</td><td>On T10 Write</td><td>Audit Log Latency (Degraded F-013a) vs Write-Failure Halt (F-013b P1)</td><td style="color:var(--amber);">DEGRADED (Buffered)</td></tr>
+              <tr><td class="mono" style="color:var(--cyan);">DT-002</td><td>Detector</td><td>On T4 Scope Update</td><td>Mover Scope-Change Detector (Revoke-First F-029)</td><td style="color:var(--cyan);">ARMED</td></tr>
+              <tr><td class="mono" style="color:var(--cyan);">DT-003</td><td>Detector</td><td>On T4 Deprovision</td><td>Leaver Deprovision &amp; Zero-Unowned Gate (F-023 P1)</td><td style="color:var(--cyan);">ARMED</td></tr>
+              <tr><td class="mono" style="color:var(--cyan);">DT-004</td><td>Detector</td><td>On Bot Invocation</td><td>Out-of-Scope Command Detector (Default-Deny F-021, F-022)</td><td style="color:var(--cyan);">ARMED</td></tr>
+              <tr><td class="mono" style="color:var(--cyan);">DT-005</td><td>Detector</td><td>On Queue Poll</td><td>Stuck Approval Card Detector (14-Day Window F-014, F-015)</td><td style="color:var(--cyan);">ARMED</td></tr>
+              <tr><td class="mono" style="color:var(--cyan);">HB-001</td><td>External Monitor</td><td>Daily 08:15 UTC</td><td>Inverted Dead-Man Heartbeat Switch supervising SC-005</td><td style="color:var(--cyan);">DESIGNED</td></tr>
+            </tbody>
+          </table>
+        </div>
         <div class="card">
           <table>
             <thead><tr><th>Fault ID</th><th>Severity</th><th>Control</th><th>Summary</th><th>Status</th></tr></thead>
@@ -292,7 +311,7 @@
     <section id="view-flows1" class="view">
       <div class="subtabs">
         <button class="sub-btn active" onclick="openSub('f1','publish',this)">Flow 01 · Publish Sequence</button>
-        <button class="sub-btn" onclick="openSub('f1','ask',this)">Flow 02 · ask Command & Staleness</button>
+        <button class="sub-btn" onclick="openSub('f1','ask',this)">Flow 02 · 14 Bot Commands &amp; Staleness</button>
         <button class="sub-btn" onclick="openSub('f1','escalate',this)">Flow 04 · Escalation Clock</button>
       </div>
 
@@ -333,17 +352,43 @@
 
       <!-- FLOW 02: ASK COMMAND -->
       <div id="f1-ask" class="subview" style="display:none;">
-        <div class="kicker">FLOW 02 · ASK COMMAND & STALENESS BANNER (FR-C03 / FR-36)</div>
-        <p style="color:var(--muted);font-size:13.5px;margin-bottom:16px;">Every query is market-scoped. Overdue results are never served silently: a staleness warning is injected automatically.</p>
+        <div class="kicker">FLOW 02 · 14 CONVERSATIONAL COMMANDS (7 CORE + 7 DOMAIN EXTENSIONS) &amp; STALENESS BANNER</div>
+        <p style="color:var(--muted);font-size:13.5px;margin-bottom:16px;">Every command enforces default-deny market scoping (<code>inScope()</code>). Overdue results are never served silently: a staleness warning is injected automatically.</p>
         <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
           <button class="btn cyan-on" onclick="runAsk('fresh')">Query Verified Doc (NL)</button>
           <button class="btn amber-on" onclick="runAsk('stale')">Query Overdue Doc (DE · Day 34)</button>
           <button class="btn pink-on" onclick="runAsk('missing')">Query Missing Topic (Logs Gap to T3)</button>
         </div>
-        <div id="ask-out" class="card left-cyan">
+        <div id="ask-out" class="card left-cyan" style="margin-bottom:14px;">
           <div class="row"><span class="k">Command</span><span class="v mono">/ask market:NL "Q4 retail conversion policy"</span></div>
           <div class="row"><span class="k">Status</span><span class="v" style="color:var(--cyan);">VERIFIED (12 days ago · Owner: QAS_NL_01 [Fictional])</span></div>
           <div class="row"><span class="k">Latency</span><span class="v mono">1.4s (BR-10 compliant)</span></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--cyan);margin-bottom:8px;">7 CORE WORKSPACE UTILITIES</div>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.75;">
+              <code>01</code> <strong>find [topic]</strong> · Top-3 match + staleness flag<br>
+              <code>02</code> <strong>my pages</strong> · Caller-owned files &amp; health badges<br>
+              <code>03</code> <strong>health [title]</strong> · Stepped 0-100 score breakdown<br>
+              <code>04</code> <strong>gap [question]</strong> · Logs demand row to Gap Tracker (T3)<br>
+              <code>05</code> <strong>review [title]</strong> · View-Only AGT self-review stamp<br>
+              <code>06</code> <strong>admin faults</strong> · Open F-001..F-029 queue (ADM)<br>
+              <code>07</code> <strong>admin users</strong> · T4 role &amp; scope diagnostics (ADM)
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--pink);margin-bottom:8px;">7 DOMAIN-SPECIFIC SSoT EXTENSIONS</div>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.75;">
+              <code>08</code> <strong>ask [question]</strong> · Faceted quick-answer + 2-line extract<br>
+              <code>09</code> <strong>check [vertical] [CC]</strong> · Commercial policy gating screen<br>
+              <code>10</code> <strong>find-faceted</strong> · Multi-column market/vertical/objective filter<br>
+              <code>11</code> <strong>policy [category] [CC]</strong> · Open / Gated / Prohibited verdict<br>
+              <code>12</code> <strong>market [CC]</strong> · Master country index (75 market templates)<br>
+              <code>13</code> <strong>vertical [name] [CC]</strong> · Localized vertical disclosures<br>
+              <code>14</code> <strong>reconcile [CC]</strong> · On-demand SC-003/SC-004 check (ADM)
+            </div>
+          </div>
         </div>
       </div>
 

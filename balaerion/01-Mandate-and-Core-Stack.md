@@ -1,6 +1,8 @@
 # Balaerion I. Mandate & Core Stack
 
-**Focus:** Dual-Mode AI Workspace (Everyday Assistant + ProspectHub Multi-Persona Showcase), 12-Provider Card-Free Routing & Architectural Trade-Offs · **Status:** `Prototype` + `Designed`
+**Focus:** Dual-Mode AI Workspace (Everyday Assistant + ProspectHub Multi-Persona Showcase), 12-Provider Card-Free Routing & Architectural Trade-Offs · **Status:** Prototype + Designed
+
+![Responsive Signal architecture diagram of Balaerion's dual-mode serverless AI gateway showing Mode A Standalone Multi-LLM Workbench and Mode B ProspectHub GTM Suite routing into 9 general card-free providers and 3 sovereign EU providers.](../assets/balaerion-01-dual-mode.svg)
 
 ---
 
@@ -8,13 +10,13 @@
 
 Enterprise and commercial teams adopting generative AI routinely hit three structural failure modes:
 1. **Vendor & Model Lock-In:** Hardcoding a single provider SDK or transient free-tier model slug breaks production workflows whenever rate limits tighten or model deprecations occur.
-2. **Unbounded Jurisdiction & PII Drift:** Routing EU prospect context, draft contracts, or internal playbooks through consumer chat interfaces or non-EU free pools exposes unmasked identifiers (`VAT`, `IBAN`, personal emails) outside approved processing boundaries.
+2. **Unbounded Jurisdiction & PII Drift:** Routing EU prospect context, draft contracts, or internal playbooks through consumer chat interfaces or non-EU free pools exposes unmasked identifiers (VAT, IBAN, personal emails) outside approved processing boundaries.
 3. **Hallucinated Entity Facts:** Asking an LLM to "research a company" from parametric memory fabricates registration numbers, e-commerce stacks, and pixel configurations that erode credibility in technical discovery calls.
 
 **Balaerion** resolves all three failure modes through a **dual-mode serverless AI gateway** operating from one unified codebase and pre-dispatch security boundary:
 
 1. **Mode A (Standalone Multi-LLM Engineering & Writing Workbench):** A fast, model-agnostic workspace for software architecture, SQL/PostgreSQL debugging, executive brief drafting, and structured JSON compilation across **12 card-free LLM providers** without vendor lock-in.
-2. **Mode B (ProspectHub Multi-Persona GTM Suite):** A domain-keyed B2B commercial engineering and account-activation workspace embedded inside Balaerion. Deterministic OSINT collectors supply verified corporate/stack facts, hybrid `pgvector + tsvector` retrieval supplies governed SSoT playbooks (`[DOC_ID]`), and lane-locked personas compile account briefs ready for one-click handoff into **Signal Studio (`16:9`)** and **Signal Press (`A4`)**.
+2. **Mode B (ProspectHub Multi-Persona GTM Suite):** A domain-keyed B2B commercial engineering and account-activation workspace embedded inside Balaerion. Deterministic OSINT collectors supply verified corporate and stack facts, hybrid `pgvector + tsvector` retrieval supplies governed SSoT playbooks (`[DOC_ID]`), and lane-locked personas compile account briefs ready for one-click handoff into **Signal Studio (16:9)** and **Signal Press (A4)**.
 
 ---
 
@@ -27,7 +29,7 @@ Enterprise and commercial teams adopting generative AI routinely hit three struc
 | **Safe Lane (`lane: eu`)** | **3 Sovereign / EU Endpoints (+1 Conditional)** | `Mistral AI Experiment`, `Mistral Codestral`, and `OVHcloud AI Endpoints` (plus conditional `Scaleway Paris`), hard-locked against cross-lane spillover. |
 | **General Lane (`lane: general`)** | **9 Card-Free High-Throughput Endpoints** | `NVIDIA NIM`, `GroqCloud`, `Cerebras`, `Google AI Studio (Gemini 2.5 Flash)`, `OpenRouter :free`, `Cloudflare Workers AI`, `Cohere`, `Fireworks`, and `Together Free`. |
 | **Hybrid OSINT Layer** | **3 Zero-Key + 5 Card-Free Collectors** | Cloudflare DoH (`MX`/`SPF`/`DMARC`), SSRF-guarded HTML `<head>` tech scanner, FR DINUM SIREN Open API, plus optional `Tavily`, `Serper`, `urlscan.io`, `Exa`, and `CBEAPI`. |
-| **Artifact Output Engine** | **Signal Studio & Signal Press** | Client-side deterministic compilers turning AI/OSINT outputs into `16:9` decks (`63` geometric SVG devices) and lint-gated `A4` `.docx`, PDF, Email HTML, and Markdown deliverables. |
+| **Artifact Output Engine** | **Signal Studio & Signal Press** | Client-side deterministic compilers turning AI/OSINT outputs into `16:9` decks (`70` geometric SVG devices) and lint-gated `A4` `.docx`, PDF, Email HTML, and Markdown deliverables. |
 
 ---
 

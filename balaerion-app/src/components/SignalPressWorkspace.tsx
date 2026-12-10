@@ -79,6 +79,13 @@ const CUSTOM_HERO_LABELS: Record<string, string> = {
   H61: 'H61 · Bivariate Poisson Scoreline Heatmap',
   H62: 'H62 · Attack vs Defense xG Quadrant',
   H63: 'H63 · Unit-Share NAV Waterfall',
+  H64: 'H64 · Multi-Jurisdiction Compliance Ring',
+  H65: 'H65 · Async State Reconciler',
+  H66: 'H66 · Zero-Trust Grant & Quota Vault',
+  H67: 'H67 · Hybrid Vector + Lexical RRF',
+  H68: 'H68 · Dead-Man Heartbeat Watchman',
+  H69: 'H69 · Monte Carlo Drawdown Fan',
+  H70: 'H70 · Cross-Surface Slide-to-Doc Press',
 };
 
 const BLOCK_TYPES: PressBlockType[] = [

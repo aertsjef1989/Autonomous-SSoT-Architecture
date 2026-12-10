@@ -5,7 +5,7 @@
  *  2. Owner Unlimited Live Mode across /api/grants/status, /api/chat, and /api/press/assist (0 reviewer grant spend)
  *  3. Hybrid SSoT Conversational RAG (/ask, market inheritance GLOBAL+NL, REVIEW_DUE staleWarning on FR)
  *  4. Syndicate /api/syndicate/live Poisson scorelines & <= 5.0% Quarter-Kelly cap
- *  5. 63 Signal Devices (H01..H63 SVG + PNG parity) & 5 Rich Block Components across Lint, DOCX, PDF HTML, Email HTML, and Markdown
+ *  5. 70 Signal Devices (H01..H70 SVG + PNG parity) & 5 Rich Block Components across Lint, DOCX, PDF HTML, Email HTML, and Markdown
  */
 
 import assert from 'node:assert/strict';
@@ -23,11 +23,11 @@ fs.mkdirSync(DEV_DIR, { recursive: true });
 const requireApp = createRequire(path.join(ROOT, 'balaerion-app', 'package.json'));
 const esbuild = requireApp('esbuild');
 
-console.log('=== [1/5] 63 Signal Devices (H01..H63 SVG+PNG) & 5 Rich Block Components Two-Way Proof ===');
+console.log('=== [1/5] 70 Signal Devices (H01..H70 SVG+PNG) & 5 Rich Block Components Two-Way Proof ===');
 const heroesAppDir = path.join(ROOT, 'balaerion-app/public/press-assets/heroes');
 const heroesStaticDir = path.join(ROOT, 'DESIGN_SYSTEM_Signal/07_press/public/press-assets/heroes');
 
-for (let i = 1; i <= 63; i++) {
+for (let i = 1; i <= 70; i++) {
   const hid = `H${String(i).padStart(2, '0')}`;
   for (const dir of [heroesAppDir, heroesStaticDir]) {
     assert.ok(fs.existsSync(path.join(dir, `${hid}.svg`)), `Missing ${hid}.svg in ${dir}`);
@@ -190,7 +190,7 @@ const richEmail = press.exportPressToEmailHtml(richDoc);
 assert.ok(richEmail.includes('width="600"') && !richEmail.includes('<script'));
 const richMd = press.exportPressToMarkdown(richDoc);
 assert.ok(richMd.includes('| Capability | Single Provider | 12-Provider Pool |'));
-console.log('  PASS: 63/63 SVG+PNG devices and 5 rich block types verified across Lint, DOCX (0 textboxes), PDF HTML, Email HTML, and MD.');
+console.log('  PASS: 70/70 SVG+PNG devices and 5 rich block types verified across Lint, DOCX (0 textboxes), PDF HTML, Email HTML, and MD.');
 
 async function getFreePort() {
   return new Promise((resolve, reject) => {

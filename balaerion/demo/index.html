@@ -414,7 +414,36 @@
         <option value="Replay Recording · OpenRouter :free Qwen-2.5-Coder">Replay Recording · OpenRouter :free Qwen-2.5-Coder</option>
         <option value="Replay Recording · Workers AI Llama-3.1-8B">Replay Recording · Workers AI Llama-3.1-8B</option>
       </select>
-      <span id="lane-pill" class="lane-pill general" title="Deterministic Replay recordings; live free-tier model IDs rotate via config registry">Replay · Free model IDs rotate · PII Gate ON</span>
+      <select id="persona-select" class="model-select" onchange="onPersonaDropdownChange(this.value)" aria-label="Select from 23 registered Balaerion AI personas">
+        <optgroup label="Mode A · 7 Everyday Assistant Utilities (general lane)">
+          <option value="general|general-architect">A01 · General Systems Architect</option>
+          <option value="general|code-debugger">A02 · TypeScript &amp; API Debugger</option>
+          <option value="general|sql-architect">A03 · PostgreSQL &amp; RLS Architect</option>
+          <option value="general|exec-writer">A04 · Executive Brief Writer</option>
+          <option value="general|json-repair">A05 · Structured JSON Compiler</option>
+          <option value="general|doc-summarizer">A06 · Playbook Summarizer</option>
+          <option value="general|qa-auditor">A07 · Governance &amp; QA Auditor</option>
+        </optgroup>
+        <optgroup label="Mode B · 16 ProspectHub Specialists (EU safe / anonymized)">
+          <option value="prospecthub|research">B01 · Deterministic Readiness Scorer</option>
+          <option value="prospecthub|research">B02 · 30-Min Discovery Call Prep</option>
+          <option value="prospecthub|activate">B03 · Post-Discovery Activation Plan</option>
+          <option value="prospecthub|activate">B04 · Pixel + Server CAPI Dedup Guide</option>
+          <option value="prospecthub|activate">B05 · NL Province-Scope Geo Strategist</option>
+          <option value="prospecthub|activate">B06 · BE Bilingual Consent &amp; Copy Split</option>
+          <option value="prospecthub|activate">B07 · FR Commerce &amp; Catalog Planner</option>
+          <option value="prospecthub|pitch">B08 · Short-Form Creative Testing Matrix</option>
+          <option value="prospecthub|research">B09 · Attribution &amp; Match-Quality Critic</option>
+          <option value="prospecthub|activate">B10 · Advisory Objection Reframer</option>
+          <option value="prospecthub|research">B11 · Account Executive One-Pager</option>
+          <option value="prospecthub|activate">B12 · Product Feed &amp; SKU Hygiene Check</option>
+          <option value="prospecthub|activate">B13 · Measurement &amp; Lift Design</option>
+          <option value="prospecthub|pitch">B14 · Inline Email Follow-Up (No PDF)</option>
+          <option value="prospecthub|pitch">B15 · Dormant Account Re-Entry Note</option>
+          <option value="prospecthub|activate">B16 · Studio &amp; Press Handoff Pack</option>
+        </optgroup>
+      </select>
+      <span id="lane-pill" class="lane-pill general" title="Deterministic Replay recordings; live free-tier model IDs rotate via config registry">23 Personas · Replay · PII Gate ON</span>
     </div>
 
     <div class="mobile-modes" aria-label="Mode selector">
@@ -529,6 +558,21 @@
     function onModelChange() {
       if (mode === 'general') {
         addMsg('ai', `Switched active provider to <strong>${document.getElementById('model-select').value}</strong>.`, 'Router');
+      }
+    }
+
+    function onPersonaDropdownChange(val) {
+      const parts = String(val || 'general|general-architect').split('|');
+      const targetMode = parts[0] === 'prospecthub' ? 'prospecthub' : 'general';
+      const targetSub = parts[1] || 'research';
+      const sel = document.getElementById('persona-select');
+      const label = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : val;
+      if (targetMode === 'general') {
+        switchMode('general', document.getElementById('nav-gen-1'));
+        addMsg('ai', `Activated Mode A utility persona <strong>${label}</strong> on <code>lane: general</code> (pre-dispatch PII filter active).`, '23-Persona Registry');
+      } else {
+        switchMode('prospecthub', null, targetSub);
+        addMsg('ai', `Activated Mode B ProspectHub specialist <strong>${label}</strong> grounded on synthetic calibration entity <strong>Kapsalon Vuurtoren BV</strong>.`, '23-Persona Registry');
       }
     }
 

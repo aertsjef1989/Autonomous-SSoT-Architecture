@@ -23,14 +23,14 @@ const cards = [
   {
     href: '/studio',
     title: 'Signal Studio (16:9 Slide Composer)',
-    tag: '63 Devices · JSON Handoff v1',
-    desc: 'Interactive 16:9 deck preview with H01-H63 vector devices, slide editing, and deterministic handoff to Signal Press.',
+    tag: '70 Devices · JSON Handoff v1',
+    desc: 'Interactive 16:9 deck preview with H01-H70 vector devices, slide editing, and deterministic handoff to Signal Press.',
   },
   {
     href: '/press',
     title: 'Signal Press (A4 Document Designer)',
     tag: 'DOCX · Google Docs · PDF · Email',
-    desc: 'A4 document designer with 63 hero devices, rich comparison/timeline/checklist blocks, removable AI Assist, and blocking lint.',
+    desc: 'A4 document designer with 70 hero devices, rich comparison/timeline/checklist blocks, removable AI Assist, and blocking lint.',
   },
 ];
 

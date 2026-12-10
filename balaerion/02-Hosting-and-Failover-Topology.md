@@ -12,22 +12,7 @@ Balaerion eliminates idle container cost and persistent server patching by combi
 * **Persistence & Hybrid Search (`PostgreSQL EU + pgvector`):** Reached exclusively from server routes using a server-only `service_role` key. Row-Level Security (`RLS`) is enabled on every table (`grants`, `cooldown_hashes`, `altcha_replay_nonces`, `rate_limit_counters`, `daily_usage_circuit`, `ssot_documents`, `ssot_chunks`) with **zero `anon` or `authenticated` public policies**.
 * **Quota-Aware Provider Failover:** Within `lane: general`, the router orders candidate providers starting with the user's selected provider followed by healthy configured peers. Upstream `HTTP 429`, `5xx`, or timeout (`12,000 ms` abort signal) advances immediately to the next admitted provider in the **same** lane. Cross-lane failover from `eu` to `general` is structurally impossible.
 
-```text
-[Reviewer / Architect Browser]
-   |-- Passive / Replay (0 Cookies) -----------> [Next.js App Router UI (Local Replay)]
-   |-- Grant Cookie or Owner Session ----------> [Server Proxy: /api/chat & /api/osint]
-                                                        |
-                                        1. enforcePreDispatchGate() (PII + Lane Lock)
-                                        2. SELECT ... FOR UPDATE (Supabase EU Postgres RLS)
-                                        3. search_ssot_hybrid() (tsvector GIN + pgvector HNSW)
-                                                        |
-                        +-------------------------------+-------------------------------+
-                        | (lane: eu ONLY)                                               | (lane: general)
-                        v                                                               v
-        [EU Safe Pool: Mistral · Codestral · OVH]                     [General Pool: NVIDIA · Groq · Cerebras · Gemini]
-                        | (if all throttled -> 0 cross-lane!)                           | (if all throttled)
-                        +-------------------------------> [Deterministic Replay Floor] <+
-```
+![Responsive Signal flowchart showing Balaerion's 6-step execution pipeline: session check, pre-dispatch PII gate, atomic FOR UPDATE quota reservation plus hybrid RRF retrieval, lane-isolated EU vs General failover chains, and the deterministic Replay floor.](../assets/balaerion-02-failover-rag.svg)
 
 ---
 

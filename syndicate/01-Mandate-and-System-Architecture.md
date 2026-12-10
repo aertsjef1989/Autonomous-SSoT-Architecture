@@ -19,17 +19,7 @@ Recreational football prediction groups and informal analytics spreadsheets fail
 * **Plane 3 (Democratic Tipgame & Pre-Kickoff Lock):** Structured selection cards (`slips`), one-member-one-vote quorum governance, and server-enforced `kickoff_utc - 15 minutes` mutation freezes.
 * **Plane 4 (Dilution-Proof Unit-Share NAV Ledger):** Append-only `NUMERIC(18,6)` PostgreSQL ledger pricing every entry (`MINT`) and exit (`BURN`) at inter-matchday Net Asset Value (`NAV`).
 
-```text
-[football-data.org v4 + Optional Odds API]
-   |
-   v (5-Min Server Cache or Deterministic Sim Fallback)
-[Quantitative Engine: Dixon-Coles (rho) + Shin De-Vigging + Quarter-Kelly (<= 5%)]
-   |-- Analytical Readout -------------> [Read-Only Next.js / 6-Tab Lab UI] ---> [Signal Studio 16:9 & Press A4]
-   |-- Qualifying Edge (>= +2.5%) -----> [Tipgame State Machine: Quorum >= 50%, Yes >= 60%, Lock T - 15m]
-                                                |
-                                                v (Official 90-Min FT Result)
-                                         [PostgreSQL EU Ledger: NUMERIC(18,6) Append-Only, REVOKE UPDATE/DELETE]
-```
+![Responsive Signal diagram of Syndicate's four-plane architecture: feed and cache ingestion, Dixon-Coles and Shin quantitative engine, democratic tipgame quorum lock at T - 15 minutes, and the dilution-proof PostgreSQL NAV ledger.](../assets/syndicate-01-four-planes.svg)
 
 ---
 

@@ -130,15 +130,23 @@ export async function POST(request: NextRequest) {
 
   const staleWarning = retrieved.citations.some((c) => c.isStale);
 
-  const slashInstruction = prompt.startsWith('/check')
-    ? 'Command /check: audit the user scenario against the grounded SSoT rules, list PASS vs FAIL items, and cite [DOC_ID].'
-    : prompt.startsWith('/policy')
-      ? 'Command /policy: extract exact market and consent/targeting policy obligations from grounded SSoT chunks and cite [DOC_ID].'
-      : prompt.startsWith('/gap')
-        ? 'Command /gap: identify missing coverage, unverified assumptions, or REVIEW_DUE staleness gaps across the retrieved SSoT chunks.'
-        : prompt.startsWith('/ask')
-          ? 'Command /ask: answer directly from grounded SSoT chunks with inline [DOC_ID] citations.'
-          : '';
+  const slashMap: Array<[string, string]> = [
+    ['/find-faceted', 'Command /find-faceted: run a deterministic multi-facet filter across market, category, and vertical in the grounded SSoT chunks and cite [DOC_ID].'],
+    ['/find', 'Command /find (Core Utility 1/14): return top 3 matching SSoT pages from grounded chunks, appending explicit staleness warnings if REVIEW_DUE, and cite [DOC_ID].'],
+    ['/my-pages', 'Command /my-pages (Core Utility 2/14): list grounded SSoT playbooks within the caller market scope with verification status badges and cite [DOC_ID].'],
+    ['/health', 'Command /health (Core Utility 3/14): evaluate the v2 stepped health score (Healthy >= 80, Day 15-30 overdue = 72 Needs Review) and metadata hygiene for the cited [DOC_ID].'],
+    ['/gap', 'Command /gap (Core Utility 4/14): identify missing coverage, unverified assumptions, or REVIEW_DUE staleness gaps across the retrieved SSoT chunks for Gap Tracker (T3).'],
+    ['/review', 'Command /review (Core Utility 5/14): guide a view-only agent (AGT) self-review verification checklist for the pinned/retrieved [DOC_ID].'],
+    ['/admin-faults', 'Command /admin-faults (Core Utility 6/14): summarize relevant governance fault classes (F-001 to F-029) and self-healing controls (SC-001..SC-005, DT-001..DT-005, HB-001).'],
+    ['/admin-users', 'Command /admin-users (Core Utility 7/14): summarize role/scope access boundaries across the 6 operating roles (AGT..ADM) and 5 internal tiers (I-0..I-4).'],
+    ['/ask', 'Command /ask (Domain Extension 8/14): answer directly from grounded SSoT chunks with inline [DOC_ID] citations and a concise 2-line executive takeaway.'],
+    ['/check', 'Command /check (Domain Extension 9/14): audit the commercial scenario against grounded SSoT rules, list PASS vs FAIL items and gating blockers, and cite [DOC_ID].'],
+    ['/policy', 'Command /policy (Domain Extension 11/14): extract governing market policy obligations and return an Open, Gated, or Prohibited verdict citing [DOC_ID].'],
+    ['/market', 'Command /market (Domain Extension 12/14): provide a localized market overview, language/consent rules, and key playbook references [DOC_ID] for the requested country code.'],
+    ['/vertical', 'Command /vertical (Domain Extension 13/14): return localized industry vertical guidance, creative/catalog rules, and regulatory disclosures citing [DOC_ID].'],
+    ['/reconcile', 'Command /reconcile (Domain Extension 14/14): audit state alignment, market scoping, and staleness across retrieved SSoT playbooks (SC-003 / SC-004 check).'],
+  ];
+  const slashInstruction = slashMap.find(([prefix]) => prompt.toLowerCase().startsWith(prefix))?.[1] ?? '';
 
   const contextBlock =
     retrieved.citations.length > 0

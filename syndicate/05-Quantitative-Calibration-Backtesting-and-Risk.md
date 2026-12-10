@@ -4,11 +4,13 @@
 
 > **Simulation Disclaimer:** Educational statistical evaluation and stochastic risk-control specification using seeded synthetic simulations (`Mulberry32`) and non-monetary **virtual units (`VU`)**. Zero real-money wagering, financial advice, or capital custody.
 
+![Responsive Signal comparison of the 1,440-fixture Brier and Log-Loss calibration benchmark and 1,000-path seeded Monte Carlo 30%-drawdown breach rates across Quarter-Kelly, Flat, Half-Kelly, and Full Kelly staking regimes.](../assets/syndicate-05-calibration-mc.svg)
+
 ---
 
 ## 1. Why Raw Win-Rate ("Hit Rate") Is a Broken Metric
 
-Evaluating a football probability model by counting "percentage of winners picked" (`hit rate`) rewards backing heavy `1.20` favorites regardless of whether true probability was `75%` (negative expected value) or `88%` (positive expected value). Rigorous sports and quantitative forecasting requires **strictly proper scoring rules** where a model minimizes expected loss if and only if it outputs its true calibrated belief distribution `p = (p_1, p_X, p_2)`.
+Evaluating a football probability model by counting "percentage of winners picked" (hit rate) rewards backing heavy `1.20` favorites regardless of whether true probability was 75% (negative expected value) or 88% (positive expected value). Rigorous sports and quantitative forecasting requires **strictly proper scoring rules** where a model minimizes expected loss if and only if it outputs its true calibrated belief distribution `p = (p_1, p_X, p_2)`.
 
 ---
 

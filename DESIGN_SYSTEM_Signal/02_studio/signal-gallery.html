@@ -61,7 +61,7 @@ input[type=range]{width:100%;padding:0;background:none;border:none}
     <a class="mode-pill" href="../../index.html">Book</a>
   </nav>
   <div class="tools">
-    <input id="q" placeholder="Search 56 assets">
+    <input id="q" placeholder="Search 70 assets">
     <select id="ed"><option value="">Both editions</option><option value="dark">Dark</option><option value="light">Light</option></select>
     <button id="dlall">Download all SVG</button>
   </div>
@@ -1730,6 +1730,120 @@ H18:(p,E)=>{ reseed(34); let s="";const N=p.links,step=880/N;
   return s;}
 };
 for(const id in D2) HEROES[id].draw = D2[id];
+
+Object.assign(HEROES, {
+  H57:{name:"Two-Lane Sovereign Router",edition:"dark",canvas:[1024,576],encodes:"EU safe lane never spills into general pool",
+    params:{lanes:{d:2,min:2,max:3},nodes:{d:6,min:3,max:9},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(70,210,210,156,E.cyan,E,14,E.card)+C(175,288,36,{stroke:E.cyan,sw:3},E)+C(175,288,12,{fill:E.cyan},E);
+      s+=panel(390,90,260,150,E.pink,E,14,E.card)+panel(390,336,260,150,E.cyan,E,14,E.card);
+      s+=arrow(280,260,388,165,E.pink,E,4,14)+arrow(280,316,388,410,E.cyan,E,4,14);
+      for(let i=0;i<3;i++){const y1=116+i*42,y2=362+i*42;
+        s+=R(720,y1,210,28,{stroke:E.pink,fill:E.card,rx:4},E)+arrow(650,165,718,y1+14,E.pink,E,2.4,10);
+        s+=R(720,y2,210,28,{stroke:E.cyan,fill:E.card,rx:4},E)+arrow(650,410,718,y2+14,E.cyan,E,2.4,10);}
+      s+=L(390,288,930,288,E.pink,2,false,E);return s;}},
+  H58:{name:"Pre-Dispatch PII Firewall",edition:"dark",canvas:[1024,576],encodes:"unmasked identifiers stop before any socket opens",
+    params:{rings:{d:3,min:2,max:4},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s="";const cx=512,cy=288;
+      for(let i=0;i<p.rings;i++){const k=1-i*0.24,w=170*k,h=210*k;
+        s+=POLY([[cx,cy-h],[cx+w,cy-h*0.45],[cx+w,cy+h*0.35],[cx,cy+h],[cx-w,cy+h*0.35],[cx-w,cy-h*0.45]],{stroke:i===0?E.pink:E.cyan,sw:3.2-i*0.6},E);}
+      for(let i=0;i<4;i++){const y=148+i*92;
+        s+=arrow(90,y,310,y,i%2?E.pink:E.cyan,E,3,12);
+        if(i%2){s+=L(318,y-14,346,y+14,E.pink,3.5,true,E)+L(346,y-14,318,y+14,E.pink,3.5,true,E);}
+        else{s+=arrow(690,y,920,y,E.cyan,E,3,12);}}
+      return s;}},
+  H59:{name:"Pixel + Server CAPI Deduplicator",edition:"dark",canvas:[1024,576],encodes:"browser and server events converge on one event_id",
+    params:{streams:{d:2,min:2,max:3},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(80,100,240,130,E.cyan,E,12,E.card)+panel(80,346,240,130,E.pink,E,12,E.card);
+      s+=panel(430,198,210,180,E.cyan,E,16,E.card)+C(535,288,46,{stroke:E.cyan,sw:3},E)+C(535,288,14,{fill:E.pink},E);
+      s+=trace([[320,165],[380,165],[380,255],[430,255]],E.cyan,E)+trace([[320,411],[380,411],[380,320],[430,320]],E.pink,E);
+      s+=arrow(640,288,900,288,E.cyan,E,5,16)+C(918,288,22,{stroke:E.cyan,fill:E.card,sw:3},E);return s;}},
+  H60:{name:"Readiness Radar Polygon",edition:"dark",canvas:[1024,576],encodes:"observable technical readiness scored across 5 axes",
+    params:{axes:{d:5,min:4,max:6},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s="";const cx=512,cy=288,R0=210,N=p.axes,vals=[0.88,0.82,0.92,0.74,0.85,0.80];
+      for(let g=1;g<=4;g++){const pts=[];for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N;pts.push([cx+Math.cos(a)*R0*g/4,cy+Math.sin(a)*R0*g/4]);}
+        s+=POLY(pts,{stroke:E.line,sw:1.4,glow:false},E);}
+      const dpts=[];for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N;
+        s+=L(cx,cy,cx+Math.cos(a)*R0,cy+Math.sin(a)*R0,E.mist,1.4,false,E);
+        const px2=cx+Math.cos(a)*R0*vals[i],py2=cy+Math.sin(a)*R0*vals[i];dpts.push([px2,py2]);}
+      s+=POLY(dpts,{stroke:E.cyan,fill:"rgba(33,224,220,0.16)",sw:3.2},E);
+      dpts.forEach(q=>{s+=C(q[0],q[1],7,{fill:E.pink,stroke:E.white,sw:2},E);});return s;}},
+  H61:{name:"Bivariate Scoreline Matrix",edition:"dark",canvas:[1024,576],encodes:"low-score correlation shifts mass onto 0-0 and 1-1 draws",
+    params:{cells:{d:6,min:4,max:7},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s="";const N=p.cells,sz=68,ox=512-(N*sz)/2,oy=288-(N*sz)/2;
+      for(let r=0;r<N;r++)for(let c=0;c<N;c++){const hot=(r<=1&&c<=1),diag=(r===c&&r<=2);
+        const col2=diag?E.pink:hot?E.cyan:E.line;
+        s+=R(ox+c*sz+3,oy+r*sz+3,sz-6,sz-6,{stroke:col2,fill:diag?"rgba(240,36,92,0.22)":hot?"rgba(33,224,220,0.14)":E.card,rx:5,sw:hot?2.4:1.2},E);}
+      return s;}},
+  H62:{name:"Strength Quadrant Scatter",edition:"dark",canvas:[1024,576],encodes:"attack versus defense indices isolated from scoreline noise",
+    params:{pts:{d:12,min:6,max:18},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=R(160,64,704,448,{stroke:E.line,fill:E.card,rx:10},E);
+      s+=L(512,64,512,512,E.cyan,2,false,E)+L(160,288,864,288,E.cyan,2,false,E);
+      for(let i=0;i<p.pts;i++){const x=210+((i*137)%600),y=110+((i*89)%360),hi=(x>520&&y<280);
+        s+=C(x,y,hi?10:7,{fill:hi?E.pink:E.cyan,stroke:E.white,sw:1.5},E);}
+      return s;}},
+  H63:{name:"Unit-Share NAV Waterfall",edition:"dark",canvas:[1024,576],encodes:"every entry and exit strikes at inter-epoch NAV with zero dilution",
+    params:{steps:{d:5,min:4,max:6},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=L(110,490,914,490,E.mist,2.4,false,E);
+      const hs=[190,280,350,310,400,430];
+      for(let i=0;i<p.steps;i++){const x=140+i*145,h=hs[i],y=490-h,col2=(i===2)?E.pink:E.cyan;
+        s+=R(x,y,96,h,{stroke:col2,fill:E.card,rx:6,sw:2.6},E);
+        if(i<p.steps-1)s+=L(x+96,y,x+145,y,E.cyan,1.8,false,E);}
+      return s;}},
+  H64:{name:"Multi-Jurisdiction Compliance Ring",edition:"dark",canvas:[1024,576],encodes:"country-scoped rules enforced deterministically from one core register",
+    params:{countries:{d:8,min:5,max:12},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s="";const cx=512,cy=288,R0=205;
+      s+=C(cx,cy,76,{stroke:E.cyan,fill:E.card,sw:3.2},E)+C(cx,cy,44,{stroke:E.pink,sw:2.2},E)+C(cx,cy,12,{fill:E.cyan},E);
+      s+=C(cx,cy,R0,{stroke:E.line,sw:1.6,dash:"6 5",glow:false},E);
+      for(let i=0;i<p.countries;i++){const a=-Math.PI/2+i*2*Math.PI/p.countries,nx=cx+Math.cos(a)*R0,ny=cy+Math.sin(a)*R0;
+        const c2=(i%3===0)?E.pink:E.cyan;
+        s+=L(cx+Math.cos(a)*78,cy+Math.sin(a)*78,nx-Math.cos(a)*28,ny-Math.sin(a)*28,c2,2.2,true,E);
+        s+=C(nx,ny,26,{stroke:c2,fill:E.card,sw:2.6},E)+R(nx-7,ny-7,14,14,{fill:c2,rx:3},E);}
+      return s;}},
+  H65:{name:"Async State Reconciler",edition:"dark",canvas:[1024,576],encodes:"forward and reverse parentage checks heal silent state drift",
+    params:{rows:{d:4,min:3,max:6},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(100,96,270,384,E.cyan,E,14,E.card)+panel(654,96,270,384,E.cyan,E,14,E.card);
+      s+=C(512,288,58,{stroke:E.pink,fill:E.card,sw:3.2},E);
+      for(let i=0;i<p.rows;i++){const y=150+i*76,drift=(i===1);
+        s+=R(132,y,206,36,{stroke:drift?E.pink:E.cyan,rx:5},E)+R(686,y,206,36,{stroke:drift?E.pink:E.cyan,rx:5},E);
+        s+=arrow(372,y+18,452,288,drift?E.pink:E.cyan,E,2.2,10)+arrow(572,288,652,y+18,drift?E.pink:E.cyan,E,2.2,10);}
+      return s;}},
+  H66:{name:"Zero-Trust Grant & Quota Vault",edition:"dark",canvas:[1024,576],encodes:"single-use salted HMAC grants with atomic row-lock budgets",
+    params:{bolts:{d:6,min:4,max:8},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(256,74,512,428,E.cyan,E,22,E.card);
+      const cx=512,cy=288;s+=C(cx,cy,136,{stroke:E.cyan,sw:3.4},E)+C(cx,cy,92,{stroke:E.pink,sw:2.4},E);
+      for(let i=0;i<p.bolts;i++){const a=i*2*Math.PI/p.bolts;
+        s+=C(cx+Math.cos(a)*114,cy+Math.sin(a)*114,9,{fill:i%2?E.pink:E.cyan},E);}
+      s+=R(cx-22,cy-30,44,60,{stroke:E.white,fill:E.ground,rx:6,sw:2.4},E);return s;}},
+  H67:{name:"Hybrid Vector + Lexical RRF",edition:"dark",canvas:[1024,576],encodes:"reciprocal rank fusion merges exact tokens with semantic vectors",
+    params:{k:{d:5,min:3,max:6},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(80,84,250,170,E.cyan,E,12,E.card)+panel(80,322,250,170,E.pink,E,12,E.card);
+      for(let i=0;i<3;i++){s+=R(108,114+i*42,194,24,{stroke:E.cyan,rx:4},E)+R(108,352+i*42,194,24,{stroke:E.pink,rx:4},E);}
+      s+=POLY([[450,190],[610,240],[610,336],[450,386]],{stroke:E.cyan,fill:E.card,sw:3},E);
+      s+=arrow(332,170,446,245,E.cyan,E,3.2,12)+arrow(332,406,446,330,E.pink,E,3.2,12);
+      for(let i=0;i<p.k;i++){const y=140+i*62;s+=R(700,y,230,38,{stroke:i===0?E.pink:E.cyan,fill:E.card,rx:6,sw:2.2},E)+arrow(612,288,696,y+19,E.cyan,E,2,10);}
+      return s;}},
+  H68:{name:"Dead-Man Heartbeat Watchman",edition:"dark",canvas:[1024,576],encodes:"inverted absence-triggered monitor watches the internal auditor",
+    params:{pulses:{d:3,min:2,max:4},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(90,110,844,356,E.cyan,E,16,E.card);
+      let d="M 130 296 L 240 296 L 275 190 L 315 390 L 355 240 L 390 296 L 520 296 L 555 180 L 595 395 L 635 245 L 670 296 L 880 296";
+      s+=P(d,{stroke:E.cyan,sw:4},E)+C(880,296,16,{fill:E.pink,stroke:E.white,sw:2.5},E);
+      s+=L(740,140,740,436,E.pink,2.2,false,E);return s;}},
+  H69:{name:"Monte Carlo Drawdown Fan",edition:"dark",canvas:[1024,576],encodes:"fractional sizing compresses catastrophic tail drawdown",
+    params:{bands:{d:5,min:3,max:7},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=R(110,76,804,424,{stroke:E.line,fill:E.card,rx:10},E);
+      s+=L(110,410,914,410,E.pink,2.2,true,E);
+      const ends=[130,190,245,310,385,435,470];
+      for(let i=0;i<p.bands;i++){const ey=ends[i],c2=(i===Math.floor(p.bands/2))?E.cyan:(i===p.bands-1)?E.pink:E.mist;
+        s+=P(`M 140 310 Q 520 ${290+(i-2)*28} 884 ${ey}`,{stroke:c2,sw:i===Math.floor(p.bands/2)?4:2},E);}
+      return s;}},
+  H70:{name:"Cross-Surface Slide-to-Doc Press",edition:"dark",canvas:[1024,576],encodes:"one structured JSON schema renders 16:9 slides and A4 documents",
+    params:{blocks:{d:4,min:3,max:5},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(80,150,340,210,E.cyan,E,12,E.card)+R(110,182,160,24,{fill:E.cyan,rx:4},E)+R(110,224,280,104,{stroke:E.line,rx:6},E);
+      s+=arrow(430,255,568,255,E.pink,E,5,16)+C(499,255,26,{stroke:E.pink,fill:E.card,sw:2.6},E);
+      s+=panel(580,76,290,424,E.pink,E,12,E.card);
+      for(let i=0;i<p.blocks;i++){s+=R(614,118+i*84,222,58,{stroke:i===0?E.pink:E.cyan,rx:5,sw:2},E);}
+      return s;}}
+});
 
 const RENDER = render2;
 const M = manifest();

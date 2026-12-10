@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 352" role="img" aria-labelledby="blr03-t blr03-d" style="max-width:100%;height:auto;display:block;background:#08090D;border-radius:10px;border:1px solid #232836;margin:16px 0 22px;">
+  <title id="blr03-t">Balaerion Five-Layer Invite-Only Reviewer Grant and GDPR Security Boundary</title>
+  <desc id="blr03-d">Four-stage horizontal security flow from ALTCHA proof-of-work and owner Telegram approval to URL fragment scrubbing and atomic 25-call / 12,000-token quotas.</desc>
+  <defs>
+    <marker id="ac-blr03" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#21E0DC"/>
+    </marker>
+    <marker id="ap-blr03" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F0245C"/>
+    </marker>
+  </defs>
+  <rect x="28" y="20" width="864" height="58" rx="8" fill="#11141B" stroke="#F0245C" stroke-width="1.5"/>
+  <text x="460" y="44" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="700">INVITE-ONLY REVIEWER GRANT &amp; FIVE-LAYER QUOTA PROTECTION ARCHITECTURE</text>
+  <text x="460" y="64" text-anchor="middle" fill="#F0245C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600">GRANT_APPROVAL_MODE=owner_approval · Zero Auto-Minted Public Tokens · Zero Passive Cookies (ePrivacy Art. 5(3))</text>
+  <rect x="28" y="102" width="204" height="134" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="28" y="102" width="204" height="4" rx="2" fill="#21E0DC"/>
+  <text x="42" y="126" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10" font-weight="700">LAYER 1 · BOT &amp; IP GATE</text>
+  <text x="42" y="148" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13.5" font-weight="700">ALTCHA SHA-256 PoW</text>
+  <text x="42" y="174" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">• 5m single-use nonce burn</text>
+  <text x="42" y="196" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">• 3/hr rotating salted IP HMAC</text>
+  <text x="42" y="220" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600">Gate 01 Verified</text>
+  <line x1="232" y1="168" x2="268" y2="168" stroke="#21E0DC" stroke-width="1.8" marker-end="url(#ac-blr03)"/>
+  <rect x="244" y="102" width="204" height="134" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="244" y="102" width="204" height="4" rx="2" fill="#F0245C"/>
+  <text x="258" y="126" text-anchor="start" fill="#F0245C" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10" font-weight="700">LAYER 2 · OWNER QUEUE</text>
+  <text x="258" y="148" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13.5" font-weight="700">Telegram Approval Alert</text>
+  <text x="258" y="174" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">• 0 grants minted publicly</text>
+  <text x="258" y="196" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">• Owner mints BLR-... on /admin</text>
+  <text x="258" y="220" text-anchor="start" fill="#F0245C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600">Gate 02 Verified</text>
+  <line x1="448" y1="168" x2="484" y2="168" stroke="#21E0DC" stroke-width="1.8" marker-end="url(#ac-blr03)"/>
+  <rect x="460" y="102" width="204" height="134" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="460" y="102" width="204" height="4" rx="2" fill="#21E0DC"/>
+  <text x="474" y="126" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10" font-weight="700">LAYER 3 · SAFE DELIVERY</text>
+  <text x="474" y="148" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13.5" font-weight="700">#code= URL Fragment</text>
+  <text x="474" y="174" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">• Never sent in HTTP GET logs</text>
+  <text x="474" y="196" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">• JS scrubs hash + explicit click</text>
+  <text x="474" y="220" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600">Gate 03 Verified</text>
+  <line x1="664" y1="168" x2="700" y2="168" stroke="#21E0DC" stroke-width="1.8" marker-end="url(#ac-blr03)"/>
+  <rect x="676" y="102" width="204" height="134" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="676" y="102" width="204" height="4" rx="2" fill="#21E0DC"/>
+  <text x="690" y="126" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10" font-weight="700">LAYER 4 &amp; 5 · HARD CAPS</text>
+  <text x="690" y="148" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13.5" font-weight="700">25 Calls · 12k Tokens</text>
+  <text x="690" y="174" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">• 48h issue / 24h active TTL</text>
+  <text x="690" y="196" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="400">• Global daily circuit breaker</text>
+  <text x="690" y="220" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600">Gate 04 Verified</text>
+  <rect x="28" y="258" width="864" height="76" rx="8" fill="#171B24" stroke="#232836" stroke-width="1.5"/>
+  <text x="48" y="283" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="700">CRYPTOGRAPHIC STORAGE &amp; HOURLY PG_CRON HYGIENE (PostgreSQL EU · RLS 0 Public Policies)</text>
+  <text x="48" y="304" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="400">• Database stores only kid + 16-byte salt + HMAC-SHA256(pepper, salt || code) — plaintext grant codes never touch disk.</text>
+  <text x="48" y="322" text-anchor="start" fill="#8B95A5" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="400">• Hourly pg_cron purges expired rate-limit hashes (1h), consumed ALTCHA nonces (5m), and expired grant records (+7d).</text>
+
+</svg>

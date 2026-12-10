@@ -37,7 +37,7 @@ export const ALL_HERO_ASSET_IDS = [
   'H31', 'H32', 'H33', 'H34', 'H35', 'H36', 'H37', 'H38', 'H39', 'H40',
   'H41', 'H42', 'H43', 'H44', 'H45', 'H46', 'H47', 'H48', 'H49', 'H50',
   'H51', 'H52', 'H53', 'H54', 'H55', 'H56', 'H57', 'H58', 'H59', 'H60',
-  'H61', 'H62', 'H63',
+  'H61', 'H62', 'H63', 'H64', 'H65', 'H66', 'H67', 'H68', 'H69', 'H70',
 ] as const;
 
 export type HeroAssetId = (typeof ALL_HERO_ASSET_IDS)[number];

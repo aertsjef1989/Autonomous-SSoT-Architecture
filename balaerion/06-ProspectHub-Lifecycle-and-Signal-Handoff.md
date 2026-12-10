@@ -8,18 +8,7 @@
 
 Traditional sales tools scatter prospect notes across browser tabs, ad-hoc chat threads, and static slide decks. Whenever an account pauses for two quarters, the next operator repeats discovery from scratch. **ProspectHub** keys every workspace by canonical normalized domain (`merchant.example`) and governs progression through a **7-state human-in-the-loop lifecycle**:
 
-```text
-[1. Cold] --(OOO / Auto-Ack)--> [2. Auto-replied] --(Follow-Up Window)--> [3. Agent-contacted]
-    |                                                                             |
-    +-------(Human-Approved Diagnostic Outreach)----------------------------------+
-                                                                                  |
-    +-------(Timing Mismatch: Preserve OSINT)-------------------------------------+--(30-Min Call Booked)--> [4. Discovery-booked]
-    |                                                                                                                 |
-    v                                                                                                        (Call Deltas Logged)
-[6. In-nurture] <--(Phased Roadmap Deferred)---------------------------------------------------------------- [5. Post-discovery]
-    |
-    +--(Cadence Paused)--> [7. Dormant] --(Watcher Stack Diff Alert)--> [3. Agent-contacted]
-```
+![Responsive Signal diagram of the domain-keyed 7-state ProspectHub account lifecycle and deterministic compilation into Signal Studio 16:9 slide decks and Signal Press A4 documents.](../assets/balaerion-06-lifecycle-handoff.svg)
 
 | State | Entry Criteria | Recommended Grounded Personas | Prohibited Shortcut |
 | :--- | :--- | :--- | :--- |
@@ -49,7 +38,7 @@ A core portfolio capability across **SSoT (`/ssot`)**, **Balaerion (`/balaerion`
 
 ### 3.1 Handoff Path A: `-> Signal Studio (16:9 Presentation Stage)`
 * `buildStudioDeckFromContent()` parses Markdown headings (`##`), bullet takeaways, and quantitative callouts into a validated `16:9` slide array (`eyebrow`, `title`, `bullets`, `heroId`).
-* Operators visually preview and cycle across **`63` pure-geometric Signal SVG devices (`H01` through `H63`)** synced deterministically from `DESIGN_SYSTEM_Signal/05_devices/` (`H01` to `H56` canonical Signal plates + `H57` to `H63` custom architectural topology, hybrid vector radar, Poisson grid, Kelly curve, and unit-ledger devices), then export portable `.json` or `.md` slide specs.
+* Operators visually preview and cycle across **`70` pure-geometric Signal SVG devices (`H01` through `H70`)** synced deterministically from `DESIGN_SYSTEM_Signal/05_devices/` (`H01` to `H56` canonical Signal plates + `H57` to `H70` custom architectural topology, multi-jurisdiction compliance ring, zero-trust grant vault, hybrid RRF, dead-man watchman, Poisson/Monte Carlo, and slide-to-doc press devices), then export portable `.json` or `.md` slide specs.
 
 ### 3.2 Handoff Path B: `-> Signal Press (A4 Print & Executive Document Designer)`
 * `buildPressDocumentFromContent()` compiles SSoT answers, ProspectHub activation plans, or Syndicate quant briefs into a schema-validated `signal-press-doc-v1` document stored transiently in browser `localStorage` (`signal_press_handoff_v1`) and opens `/press`.
@@ -61,4 +50,4 @@ A core portfolio capability across **SSoT (`/ssot`)**, **Balaerion (`/balaerion`
     3. `checklist_gate` (auditable `PASS` / `PENDING` / `BLOCKED` technical readiness gates)
     4. `two_column_split` (side-by-side `Current State vs Target State` or `Browser Pixel vs Server CAPI` comparisons)
     5. `stat_delta_strip` (before/after KPI strips with directional delta badges)
-* **Blocking Pre-Export Lint Gate:** Before any `.docx` or PDF bytes are emitted, `lint.ts` validates cover hero binding (`H01` to `H63`), section structure, cell lengths, and zero prohibited placeholder tokens.
+* **Blocking Pre-Export Lint Gate:** Before any `.docx` or PDF bytes are emitted, `lint.ts` validates cover hero binding (`H01` to `H70`), section structure, cell lengths, and zero prohibited placeholder tokens.

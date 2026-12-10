@@ -55,8 +55,8 @@ const {
   exportPressToDocxBytes,
 } = pressLib;
 
-// Load PNG and SVG hero maps across glyph + all 63 Signal devices (H01..H63)
-const heroIds = ['glyph', ...Array.from({ length: 63 }, (_, i) => `H${String(i + 1).padStart(2, '0')}`)];
+// Load PNG and SVG hero maps across glyph + all 70 Signal devices (H01..H70)
+const heroIds = ['glyph', ...Array.from({ length: 70 }, (_, i) => `H${String(i + 1).padStart(2, '0')}`)];
 const heroPngMap = {};
 const inlineHeroSvgs = {};
 for (const hid of heroIds) {

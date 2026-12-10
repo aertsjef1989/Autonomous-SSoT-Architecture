@@ -32,7 +32,9 @@ Before any Mode B persona drafts a brief, deterministic code resolves structured
 
 ## 4. Two-Lane Persona Registry (`23` Registered Balaerion AI Personas)
 
-Balaerion registers **23 AI personas** (`7` Mode A general-assistant utilities + `16` Mode B ProspectHub specialists; distinct from Pillar I's `14` SSoT conversational Bot commands):
+Balaerion registers **23 AI personas** (7 Mode A general-assistant utilities + 16 Mode B ProspectHub specialists; distinct from Pillar I's 14 SSoT conversational Bot commands):
+
+![Responsive Signal overview of the 23 registered Balaerion AI personas across 7 Mode A everyday utilities, 7 Mode B EU safe-lane specialists, and 9 Mode B commercial specialists.](../assets/balaerion-04-persona-registry.svg)
 
 ### 4.1 Mode A Everyday Assistant Personas (`7` Utilities, `lane: general` unless PII-routed)
 
@@ -69,7 +71,7 @@ Balaerion registers **23 AI personas** (`7` Mode A general-assistant utilities +
 | `12` | **`prospecthub-elevator-pitch`** | `60-second` vertical-specific commercial engineering hook |
 | `13` | **`prospecthub-full-pitch-script`** | Structured `30-minute` discovery agenda (`5m` context, `15m` stack diagnosis, `10m` activation roadmap) |
 | `14` | **`prospecthub-scaling-roadmap`** | Phased measurement-first rollout (`Pixel + CAPI event_id dedup` -> `Catalog` -> `Incrementality`) |
-| `15` | **`deck-builder`** | Compiles multi-slide `16:9` Signal Studio JSON (`eyebrow`, `title`, `bullets`, `H01`..`H63` hero ID) |
+| `15` | **`deck-builder`** | Compiles multi-slide `16:9` Signal Studio JSON (`eyebrow`, `title`, `bullets`, `H01`..`H70` hero ID) |
 | `16` | **`creative-concepts`** | Short-form hook & format testing matrix carrying mandatory dual `CONCEPT` watermarks |
 
 ---

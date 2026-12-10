@@ -14,7 +14,7 @@ import {
 
 const STUDIO_HERO_IDS = [
   'glyph',
-  ...Array.from({ length: 63 }, (_, i) => `H${String(i + 1).padStart(2, '0')}`),
+  ...Array.from({ length: 70 }, (_, i) => `H${String(i + 1).padStart(2, '0')}`),
 ];
 
 export default function StudioHandoffPage() {
@@ -49,7 +49,7 @@ export default function StudioHandoffPage() {
       title: `Slide ${idx}: Architectural Control`,
       body: 'Summarize the key operational decision, evidence source, and verification gate.',
       callout: 'Human-in-the-loop review required prior to external distribution.',
-      heroId: `H${String(((idx - 1) % 63) + 1).padStart(2, '0')}`,
+      heroId: `H${String(((idx - 1) % 70) + 1).padStart(2, '0')}`,
     };
     setDeck({ ...deck, slides: [...deck.slides, newSlide] });
     setActiveSlideIdx(deck.slides.length);
@@ -156,7 +156,7 @@ export default function StudioHandoffPage() {
       <h1 style={{ marginTop: 0, fontSize: 24 }}>Signal Studio: 16:9 Slide Composer &amp; Visual Device Stage</h1>
       <p style={{ color: '#B9C0CE', lineHeight: 1.55, maxWidth: 820 }}>
         Receive generated decks from <code>/ssot</code>, <code>/balaerion</code>, or <code>/syndicate</code>, pair each slide with any of the{' '}
-        <strong>63 Signal vector devices (H01 to H63)</strong>, preview in 16:9, or hand off directly into Signal Press (<code>/press</code>).
+        <strong>70 Signal vector devices (H01 to H70)</strong>, preview in 16:9, or hand off directly into Signal Press (<code>/press</code>).
       </p>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 16, alignItems: 'center' }}>

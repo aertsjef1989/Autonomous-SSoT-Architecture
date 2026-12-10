@@ -48,18 +48,7 @@ Rather than trusting an LLM to redact sensitive strings after ingestion, `lane-g
 
 Because a public portfolio linked on GitHub and resumes can attract automated scrapers or curious visitors, protecting free-tier LLM and transactional email quotas requires layered defense-in-depth:
 
-```text
-Reviewer            Public GitHub Pages          Private Workspace (/redeem)       Owner Telegram / (/admin)
-   |--- Browse Docs & Demos (0 Login, 0 Cookies) --->|                                       |
-   |--- Request 48h Reviewer Grant (Issue / Form) ------------------------------>|           |
-   |                                                 |-- Verify ALTCHA PoW Nonce |           |
-   |                                                 |-- Check 3/hr Salted IP    |           |
-   |                                                 |-- Alert Owner (0 Auto-Mint!) -------->|
-   |                                                 |                                       |-- Unlock /admin
-   |<-- Share Private #code=BLR-... Fragment Link (25 Calls / 48h TTL) ----------------------|
-   |--- Open /redeem#code=... (JS Scrubs URL Hash) ->|                                       |
-   |--- Click Explicit Redeem (Blocks Bot Pre-Burn) ->|-- Set HttpOnly; SameSite=Lax Cookie  |
-```
+![Responsive Signal security diagram showing the 5-layer invite-only reviewer grant flow: ALTCHA SHA-256 proof-of-work and salted IP gate, owner Telegram approval queue, URL fragment #code= scrubbing, and atomic 25-call / 12,000-token quotas.](../assets/balaerion-03-grant-security.svg)
 
 ### 4.1 Five Quota-Protection Layers (`[Status: Implemented & Verified]`)
 1. **Invite-Only Default + Manual Owner Approval (`GRANT_APPROVAL_MODE=owner_approval`):** Submitting the request form on `/redeem` **never auto-mints** a `BLR-...` grant. After passing self-hosted SHA-256 `ALTCHA` proof-of-work, nonce replay burn, and a `3 requests / hour` daily-rotating salted IP limit, the server sends a private approval alert to `TELEGRAM_OWNER_ID`. Only the owner can mint grants on `/admin`.

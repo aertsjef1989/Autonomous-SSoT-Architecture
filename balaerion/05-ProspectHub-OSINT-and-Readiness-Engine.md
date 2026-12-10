@@ -12,27 +12,7 @@ When commercial teams ask a standalone LLM to "analyze `example-merchant.nl` and
 
 **ProspectHub (`src/lib/osint/engine.ts` + `/api/osint/inspect`)** solves both problems with a **Hybrid Card-Free OSINT Layer** sandwiched between an SSRF input firewall and a regex PII scrubber.
 
-```text
-[Operator Enters Domain + Market (e.g., merchant.fr · FR)]
-   |
-   v
-1. SSRF & Hostname Firewall: normalizeSafePublicDomain()
-   |-- IP literal / localhost / .internal -------> [HTTP 400 Blocked]
-   |-- .example or Unauthenticated Visitor ------> [Deterministic Synthetic Fixture (0 Sockets)]
-   |
-   v (Owner or Active Reviewer Grant)
-2. Parallel Bounded Collectors (<= 4.5s AbortController Timeout)
-   |-- Zero-Key: Cloudflare DoH (MX · SPF · DMARC · Klaviyo/HubSpot/Salesforce/Brevo)
-   |-- Zero-Key: Safe HTML Head Scan (Shopify/Woo/Lightspeed · GTM/GA4 · Pixels · CMP)
-   |-- Zero-Key: FR DINUM Open API (Official SIREN · NAF/APE · Registered City)
-   |-- Optional Card-Free Keys: Tavily · Serper · urlscan.io · Exa · CBEAPI (BE KBO)
-   |
-   v
-3. PII Scrubber & Readiness Scorer: scrubPersonalIdentifiers() + 0..10 Rubric
-   |
-   v
-[Structured Corporate Snapshot + Actionable Gaps -> Grounded EU Safe-Lane Persona]
-```
+![Responsive Signal pipeline diagram showing the SSRF domain firewall, parallel 8-collector OSINT fan-out (3 zero-key built-in collectors plus 5 optional card-free keys), corporate-only PII scrubber, and 10-point readiness rubric.](../assets/balaerion-05-osint-readiness.svg)
 
 ---
 

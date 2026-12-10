@@ -128,23 +128,53 @@ input[type=range]::-moz-range-thumb{ width: calc(17px * var(--ui)); height: calc
   <button class="ico" id="ins-chart" title="Data graphic">◱</button>
   <button class="ico" id="ins-tag" title="Status pill">◔</button>
   <button class="ico" id="ins-button" title="Button">▶</button>
-  <select id="ins-motif" title="Circuit graphic" style="max-width:120px">
-    <option value="">+ circuit graphic</option>
-    <option value="hexpath">hex pathway</option>
-    <option value="splitring">split ring</option>
-    <option value="hexnest">hex nest + lock</option>
-    <option value="isoplatform">iso platform</option>
-    <option value="gauge">gauge</option>
-    <option value="fader">fader track</option>
-    <option value="vault">vault</option>
-    <option value="hexstack">layer stack</option>
-    <option value="gearcross">gear cross</option>
-    <option value="shield">shield</option>
-    <option value="chevron">chevron</option>
-    <option value="pill">badge pill</option>
-    <option value="gantt">gantt chevrons</option>
+  <select id="ins-motif" title="Insert vector circuit or chart motif (23 recipes)" style="max-width:132px">
+    <option value="">+ circuit graphic (23)</option>
+    <optgroup label="Core Signal Motifs">
+      <option value="hexpath">hex pathway</option>
+      <option value="splitring">split ring</option>
+      <option value="hexnest">hex nest + lock</option>
+      <option value="isoplatform">iso platform</option>
+      <option value="gauge">gauge</option>
+      <option value="fader">fader track</option>
+      <option value="vault">vault</option>
+      <option value="hexstack">layer stack</option>
+      <option value="gearcross">gear cross</option>
+      <option value="shield">shield</option>
+      <option value="chevron">chevron</option>
+      <option value="pill">badge pill</option>
+      <option value="gantt">gantt chevrons</option>
+    </optgroup>
+    <optgroup label="Systems &amp; Quant Motifs">
+      <option value="twolane">two-lane router</option>
+      <option value="radar5">5-axis readiness radar</option>
+      <option value="funnel4">4-stage conversion funnel</option>
+      <option value="heatmap4">4x4 probability heatmap</option>
+      <option value="waterfall">value / NAV waterfall</option>
+      <option value="failclosed">fail-closed gate</option>
+      <option value="heartbeat">dead-man watchman pulse</option>
+      <option value="jurisdictions">global jurisdiction ring</option>
+      <option value="rrfmerge">hybrid vector + BM25 RRF</option>
+      <option value="quorum">quorum consensus ring</option>
+    </optgroup>
   </select>
-  <button class="ico" id="ins-img" title="Picture">🖼</button>
+  <select id="ins-hero-top" title="Insert any of the 70 vector hero illustrations onto this slide" style="max-width:136px">
+    <option value="">+ hero image (70)</option>
+  </select>
+  <select id="ins-artifact" title="Drop a predesigned multi-element artifact module onto this slide" style="max-width:148px">
+    <option value="">+ artifact module (10)</option>
+    <option value="kpi3">3-tile executive KPI strip</option>
+    <option value="before_after">before vs after split</option>
+    <option value="gate_pair">safeguard + fault gate pair</option>
+    <option value="two_lane_split">EU safe vs general lane card</option>
+    <option value="sla_table">P1 / P2 / P3 SLA matrix</option>
+    <option value="rollout4">4-phase rollout ribbon</option>
+    <option value="arch_stack3">3-layer architecture stack</option>
+    <option value="readiness_card">10-point readiness scorecard</option>
+    <option value="roi_formula">ROI &amp; payback formula card</option>
+    <option value="provenance_bar">verified provenance footer</option>
+  </select>
+  <button class="ico" id="ins-img" title="Upload custom picture">🖼</button>
   <input type="file" id="file-img" accept="image/*" style="display:none">
   <button class="ico" id="z-front" title="Bring to front">⇧</button>
   <button class="ico" id="z-back" title="Send to back">⇩</button>
@@ -1923,6 +1953,121 @@ H18:(p,E)=>{ reseed(34); let s="";const N=p.links,step=880/N;
 };
 for(const id in D2) HEROES[id].draw = D2[id];
 
+/* ---------- H57..H70: Systems, AI Gateway, Global Compliance & Quant Heroes ---------- */
+Object.assign(HEROES, {
+  H57:{name:"Two-Lane Sovereign Router",edition:"dark",canvas:[1024,576],encodes:"EU safe lane never spills into general pool",
+    params:{lanes:{d:2,min:2,max:3},nodes:{d:6,min:3,max:9},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(70,210,210,156,E.cyan,E,14,E.card)+C(175,288,36,{stroke:E.cyan,sw:3},E)+C(175,288,12,{fill:E.cyan},E);
+      s+=panel(390,90,260,150,E.pink,E,14,E.card)+panel(390,336,260,150,E.cyan,E,14,E.card);
+      s+=arrow(280,260,388,165,E.pink,E,4,14)+arrow(280,316,388,410,E.cyan,E,4,14);
+      for(let i=0;i<3;i++){const y1=116+i*42,y2=362+i*42;
+        s+=R(720,y1,210,28,{stroke:E.pink,fill:E.card,rx:4},E)+arrow(650,165,718,y1+14,E.pink,E,2.4,10);
+        s+=R(720,y2,210,28,{stroke:E.cyan,fill:E.card,rx:4},E)+arrow(650,410,718,y2+14,E.cyan,E,2.4,10);}
+      s+=L(390,288,930,288,E.pink,2,false,E);return s;}},
+  H58:{name:"Pre-Dispatch PII Firewall",edition:"dark",canvas:[1024,576],encodes:"unmasked identifiers stop before any socket opens",
+    params:{rings:{d:3,min:2,max:4},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s="";const cx=512,cy=288;
+      for(let i=0;i<p.rings;i++){const k=1-i*0.24,w=170*k,h=210*k;
+        s+=POLY([[cx,cy-h],[cx+w,cy-h*0.45],[cx+w,cy+h*0.35],[cx,cy+h],[cx-w,cy+h*0.35],[cx-w,cy-h*0.45]],{stroke:i===0?E.pink:E.cyan,sw:3.2-i*0.6},E);}
+      for(let i=0;i<4;i++){const y=148+i*92;
+        s+=arrow(90,y,310,y,i%2?E.pink:E.cyan,E,3,12);
+        if(i%2){s+=L(318,y-14,346,y+14,E.pink,3.5,true,E)+L(346,y-14,318,y+14,E.pink,3.5,true,E);}
+        else{s+=arrow(690,y,920,y,E.cyan,E,3,12);}}
+      return s;}},
+  H59:{name:"Pixel + Server CAPI Deduplicator",edition:"dark",canvas:[1024,576],encodes:"browser and server events converge on one event_id",
+    params:{streams:{d:2,min:2,max:3},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(80,100,240,130,E.cyan,E,12,E.card)+panel(80,346,240,130,E.pink,E,12,E.card);
+      s+=panel(430,198,210,180,E.cyan,E,16,E.card)+C(535,288,46,{stroke:E.cyan,sw:3},E)+C(535,288,14,{fill:E.pink},E);
+      s+=trace([[320,165],[380,165],[380,255],[430,255]],E.cyan,E)+trace([[320,411],[380,411],[380,320],[430,320]],E.pink,E);
+      s+=arrow(640,288,900,288,E.cyan,E,5,16)+C(918,288,22,{stroke:E.cyan,fill:E.card,sw:3},E);return s;}},
+  H60:{name:"Readiness Radar Polygon",edition:"dark",canvas:[1024,576],encodes:"observable technical readiness scored across 5 axes",
+    params:{axes:{d:5,min:4,max:6},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s="";const cx=512,cy=288,R0=210,N=p.axes,vals=[0.88,0.82,0.92,0.74,0.85,0.80];
+      for(let g=1;g<=4;g++){const pts=[];for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N;pts.push([cx+Math.cos(a)*R0*g/4,cy+Math.sin(a)*R0*g/4]);}
+        s+=POLY(pts,{stroke:E.line,sw:1.4,glow:false},E);}
+      const dpts=[];for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N;
+        s+=L(cx,cy,cx+Math.cos(a)*R0,cy+Math.sin(a)*R0,E.mist,1.4,false,E);
+        const px2=cx+Math.cos(a)*R0*vals[i],py2=cy+Math.sin(a)*R0*vals[i];dpts.push([px2,py2]);}
+      s+=POLY(dpts,{stroke:E.cyan,fill:"rgba(33,224,220,0.16)",sw:3.2},E);
+      dpts.forEach(q=>{s+=C(q[0],q[1],7,{fill:E.pink,stroke:E.white,sw:2},E);});return s;}},
+  H61:{name:"Bivariate Scoreline Matrix",edition:"dark",canvas:[1024,576],encodes:"low-score correlation shifts mass onto 0-0 and 1-1 draws",
+    params:{cells:{d:6,min:4,max:7},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s="";const N=p.cells,sz=68,ox=512-(N*sz)/2,oy=288-(N*sz)/2;
+      for(let r=0;r<N;r++)for(let c=0;c<N;c++){const hot=(r<=1&&c<=1),diag=(r===c&&r<=2);
+        const col2=diag?E.pink:hot?E.cyan:E.line;
+        s+=R(ox+c*sz+3,oy+r*sz+3,sz-6,sz-6,{stroke:col2,fill:diag?"rgba(240,36,92,0.22)":hot?"rgba(33,224,220,0.14)":E.card,rx:5,sw:hot?2.4:1.2},E);}
+      return s;}},
+  H62:{name:"Strength Quadrant Scatter",edition:"dark",canvas:[1024,576],encodes:"attack versus defense indices isolated from scoreline noise",
+    params:{pts:{d:12,min:6,max:18},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=R(160,64,704,448,{stroke:E.line,fill:E.card,rx:10},E);
+      s+=L(512,64,512,512,E.cyan,2,false,E)+L(160,288,864,288,E.cyan,2,false,E);
+      for(let i=0;i<p.pts;i++){const x=210+((i*137)%600),y=110+((i*89)%360),hi=(x>520&&y<280);
+        s+=C(x,y,hi?10:7,{fill:hi?E.pink:E.cyan,stroke:E.white,sw:1.5},E);}
+      return s;}},
+  H63:{name:"Unit-Share NAV Waterfall",edition:"dark",canvas:[1024,576],encodes:"every entry and exit strikes at inter-epoch NAV with zero dilution",
+    params:{steps:{d:5,min:4,max:6},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=L(110,490,914,490,E.mist,2.4,false,E);
+      const hs=[190,280,350,310,400,430];
+      for(let i=0;i<p.steps;i++){const x=140+i*145,h=hs[i],y=490-h,col2=(i===2)?E.pink:E.cyan;
+        s+=R(x,y,96,h,{stroke:col2,fill:E.card,rx:6,sw:2.6},E);
+        if(i<p.steps-1)s+=L(x+96,y,x+145,y,E.cyan,1.8,false,E);}
+      return s;}},
+  H64:{name:"Multi-Jurisdiction Compliance Ring",edition:"dark",canvas:[1024,576],encodes:"country-scoped rules enforced deterministically from one core register",
+    params:{countries:{d:8,min:5,max:12},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s="";const cx=512,cy=288,R0=205;
+      s+=C(cx,cy,76,{stroke:E.cyan,fill:E.card,sw:3.2},E)+C(cx,cy,44,{stroke:E.pink,sw:2.2},E)+C(cx,cy,12,{fill:E.cyan},E);
+      s+=C(cx,cy,R0,{stroke:E.line,sw:1.6,dash:"6 5",glow:false},E);
+      for(let i=0;i<p.countries;i++){const a=-Math.PI/2+i*2*Math.PI/p.countries,nx=cx+Math.cos(a)*R0,ny=cy+Math.sin(a)*R0;
+        const c2=(i%3===0)?E.pink:E.cyan;
+        s+=L(cx+Math.cos(a)*78,cy+Math.sin(a)*78,nx-Math.cos(a)*28,ny-Math.sin(a)*28,c2,2.2,true,E);
+        s+=C(nx,ny,26,{stroke:c2,fill:E.card,sw:2.6},E)+R(nx-7,ny-7,14,14,{fill:c2,rx:3},E);}
+      return s;}},
+  H65:{name:"Async State Reconciler",edition:"dark",canvas:[1024,576],encodes:"forward and reverse parentage checks heal silent state drift",
+    params:{rows:{d:4,min:3,max:6},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(100,96,270,384,E.cyan,E,14,E.card)+panel(654,96,270,384,E.cyan,E,14,E.card);
+      s+=C(512,288,58,{stroke:E.pink,fill:E.card,sw:3.2},E);
+      for(let i=0;i<p.rows;i++){const y=150+i*76,drift=(i===1);
+        s+=R(132,y,206,36,{stroke:drift?E.pink:E.cyan,rx:5},E)+R(686,y,206,36,{stroke:drift?E.pink:E.cyan,rx:5},E);
+        s+=arrow(372,y+18,452,288,drift?E.pink:E.cyan,E,2.2,10)+arrow(572,288,652,y+18,drift?E.pink:E.cyan,E,2.2,10);}
+      return s;}},
+  H66:{name:"Zero-Trust Grant & Quota Vault",edition:"dark",canvas:[1024,576],encodes:"single-use salted HMAC grants with atomic row-lock budgets",
+    params:{bolts:{d:6,min:4,max:8},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(256,74,512,428,E.cyan,E,22,E.card);
+      const cx=512,cy=288;s+=C(cx,cy,136,{stroke:E.cyan,sw:3.4},E)+C(cx,cy,92,{stroke:E.pink,sw:2.4},E);
+      for(let i=0;i<p.bolts;i++){const a=i*2*Math.PI/p.bolts;
+        s+=C(cx+Math.cos(a)*114,cy+Math.sin(a)*114,9,{fill:i%2?E.pink:E.cyan},E);}
+      s+=R(cx-22,cy-30,44,60,{stroke:E.white,fill:E.ground,rx:6,sw:2.4},E);return s;}},
+  H67:{name:"Hybrid Vector + Lexical RRF",edition:"dark",canvas:[1024,576],encodes:"reciprocal rank fusion merges exact tokens with semantic vectors",
+    params:{k:{d:5,min:3,max:6},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(80,84,250,170,E.cyan,E,12,E.card)+panel(80,322,250,170,E.pink,E,12,E.card);
+      for(let i=0;i<3;i++){s+=R(108,114+i*42,194,24,{stroke:E.cyan,rx:4},E)+R(108,352+i*42,194,24,{stroke:E.pink,rx:4},E);}
+      s+=POLY([[450,190],[610,240],[610,336],[450,386]],{stroke:E.cyan,fill:E.card,sw:3},E);
+      s+=arrow(332,170,446,245,E.cyan,E,3.2,12)+arrow(332,406,446,330,E.pink,E,3.2,12);
+      for(let i=0;i<p.k;i++){const y=140+i*62;s+=R(700,y,230,38,{stroke:i===0?E.pink:E.cyan,fill:E.card,rx:6,sw:2.2},E)+arrow(612,288,696,y+19,E.cyan,E,2,10);}
+      return s;}},
+  H68:{name:"Dead-Man Heartbeat Watchman",edition:"dark",canvas:[1024,576],encodes:"inverted absence-triggered monitor watches the internal auditor",
+    params:{pulses:{d:3,min:2,max:4},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(90,110,844,356,E.cyan,E,16,E.card);
+      let d="M 130 296 L 240 296 L 275 190 L 315 390 L 355 240 L 390 296 L 520 296 L 555 180 L 595 395 L 635 245 L 670 296 L 880 296";
+      s+=P(d,{stroke:E.cyan,sw:4},E)+C(880,296,16,{fill:E.pink,stroke:E.white,sw:2.5},E);
+      s+=L(740,140,740,436,E.pink,2.2,false,E);return s;}},
+  H69:{name:"Monte Carlo Drawdown Fan",edition:"dark",canvas:[1024,576],encodes:"fractional sizing compresses catastrophic tail drawdown",
+    params:{bands:{d:5,min:3,max:7},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=R(110,76,804,424,{stroke:E.line,fill:E.card,rx:10},E);
+      s+=L(110,410,914,410,E.pink,2.2,true,E);
+      const ends=[130,190,245,310,385,435,470];
+      for(let i=0;i<p.bands;i++){const ey=ends[i],c2=(i===Math.floor(p.bands/2))?E.cyan:(i===p.bands-1)?E.pink:E.mist;
+        s+=P(`M 140 310 Q 520 ${290+(i-2)*28} 884 ${ey}`,{stroke:c2,sw:i===Math.floor(p.bands/2)?4:2},E);}
+      return s;}},
+  H70:{name:"Cross-Surface Slide-to-Doc Press",edition:"dark",canvas:[1024,576],encodes:"one structured JSON schema renders 16:9 slides and A4 documents",
+    params:{blocks:{d:4,min:3,max:5},detail:{d:2,min:0,max:2}},
+    draw:(p,E)=>{let s=panel(80,150,340,210,E.cyan,E,12,E.card)+R(110,182,160,24,{fill:E.cyan,rx:4},E)+R(110,224,280,104,{stroke:E.line,rx:6},E);
+      s+=arrow(430,255,568,255,E.pink,E,5,16)+C(499,255,26,{stroke:E.pink,fill:E.card,sw:2.6},E);
+      s+=panel(580,76,290,424,E.pink,E,12,E.card);
+      for(let i=0;i<p.blocks;i++){s+=R(614,118+i*84,222,58,{stroke:i===0?E.pink:E.cyan,rx:5,sw:2},E);}
+      return s;}}
+});
+
 /* ============================================================
    SIGNAL SHADE  v3   the 10x detail engine
    ------------------------------------------------------------
@@ -2499,7 +2644,7 @@ function drawObj(o0, T, opts = {}){
         clip = ` clip-path="url(#${cid})"`;
       }
       const op = o.opacity == null ? 1 : o.opacity;
-      out += `<g transform="${tr.join(" ")}" opacity="${op}"${clip}>${body}</g>`;
+      out += `<g transform="${tr.join(" ")}" opacity="${op}" color="${S.cyan}"${clip}>${body}</g>`;
       if (o.frame && o.frame !== "none")
         out += `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${o.r || 0}" fill="none" stroke="${col(o.frame,T)}" stroke-width="${o.frameW || 2}"/>`;
       return out;
@@ -2782,6 +2927,7 @@ function deviceSkin(T, o){
   const line = (o.tint && o.tint !== "none") ? col(o.tint, T) : T.ink;
   return {
     ground: pick("ground", T.ground), panel: pick("panel", T.panel),
+    card: pick("panel", T.panel), line: pick("hatch", T.hatch),
     sidebar: T.sidebar, grid: T.grid,
     ink:  pick("line", line), white: pick("line", line),
     mist: pick("mist", T.mist), faint: pick("faint", T.faint), hatch: pick("hatch", T.hatch),
@@ -2978,6 +3124,122 @@ function motif(o, T){
       s += `<polygon points="${X+5},${ky} ${X+W-5},${ky} ${X+W-10},${ky+14} ${X+10},${ky+14}" fill="${T.panel}" stroke="${ink}" stroke-width="1.6"/>`;
       return s;
     }
+
+    case "twolane": {
+      const my = Y + H/2;
+      s += `<rect x="${X}" y="${my-24}" width="${W*0.22}" height="48" rx="6" fill="${T.panel}" stroke="${ink}" stroke-width="2"/>`;
+      s += `<rect x="${X+W*0.38}" y="${Y+8}" width="${W*0.6}" height="${H*0.36}" rx="6" fill="${T.panel}" stroke="${a1}" stroke-width="2.2" color="${a1}"${g}/>`;
+      s += `<rect x="${X+W*0.38}" y="${Y+H*0.56}" width="${W*0.6}" height="${H*0.36}" rx="6" fill="${T.panel}" stroke="${a2}" stroke-width="2.2" color="${a2}"${g}/>`;
+      s += `<path d="M${X+W*0.22} ${my-8} H${X+W*0.30} V${Y+8+H*0.18} H${X+W*0.38}" fill="none" stroke="${a1}" stroke-width="2.4"/>`;
+      s += `<path d="M${X+W*0.22} ${my+8} H${X+W*0.30} V${Y+H*0.74} H${X+W*0.38}" fill="none" stroke="${a2}" stroke-width="2.4"/>`;
+      s += `<line x1="${X+W*0.36}" y1="${my}" x2="${X+W}" y2="${my}" stroke="${a1}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      return s;
+    }
+
+    case "radar5": {
+      const cx = X+W/2, cy = Y+H/2, R0 = Math.min(W,H)*0.44, vals = [0.88,0.78,0.92,0.72,0.84];
+      for(let lv=1;lv<=3;lv++){
+        const pts=[]; for(let i=0;i<5;i++){ const an=-Math.PI/2+i*2*Math.PI/5; pts.push(`${(cx+Math.cos(an)*R0*lv/3).toFixed(1)},${(cy+Math.sin(an)*R0*lv/3).toFixed(1)}`); }
+        s += `<polygon points="${pts.join(" ")}" fill="none" stroke="${faint}" stroke-width="1"/>`;
+      }
+      const dp=[];
+      for(let i=0;i<5;i++){
+        const an=-Math.PI/2+i*2*Math.PI/5;
+        s += `<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(an)*R0).toFixed(1)}" y2="${(cy+Math.sin(an)*R0).toFixed(1)}" stroke="${faint}" stroke-width="1"/>`;
+        const px2 = cx+Math.cos(an)*R0*vals[i], py2 = cy+Math.sin(an)*R0*vals[i];
+        dp.push(`${px2.toFixed(1)},${py2.toFixed(1)}`);
+      }
+      s += `<polygon points="${dp.join(" ")}" fill="${a2}" fill-opacity="0.18" stroke="${a2}" stroke-width="2.4" color="${a2}"${g}/>`;
+      dp.forEach(pt => { const [px2,py2]=pt.split(","); s += `<circle cx="${px2}" cy="${py2}" r="4.5" fill="${a1}"/>`; });
+      return s;
+    }
+
+    case "funnel4": {
+      const stages = [1.0, 0.78, 0.56, 0.36], sh = H / 4;
+      stages.forEach((k, i) => {
+        const nk = stages[i+1] || k*0.8, y0 = Y + i*sh + 3, y1 = Y + (i+1)*sh - 3;
+        const x0 = X + W*(1-k)/2, x1 = X + W - W*(1-k)/2, nx0 = X + W*(1-nk)/2, nx1 = X + W - W*(1-nk)/2;
+        const c = i === 3 ? a1 : i === 0 ? a2 : ink;
+        s += `<polygon points="${x0.toFixed(1)},${y0.toFixed(1)} ${x1.toFixed(1)},${y0.toFixed(1)} ${nx1.toFixed(1)},${y1.toFixed(1)} ${nx0.toFixed(1)},${y1.toFixed(1)}" fill="${T.panel}" stroke="${c}" stroke-width="2"/>`;
+      });
+      return s;
+    }
+
+    case "heatmap4": {
+      const cw = W/4, ch = H/4;
+      for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+        const hi = (r===c && r<=1), warm = (r<=1 && c<=1);
+        const col2 = hi ? a1 : warm ? a2 : faint;
+        s += `<rect x="${(X+c*cw+2).toFixed(1)}" y="${(Y+r*ch+2).toFixed(1)}" width="${(cw-4).toFixed(1)}" height="${(ch-4).toFixed(1)}" rx="4" fill="${T.panel}" stroke="${col2}" stroke-width="${hi?2.4:1.3}"/>`;
+        if(hi || warm) s += `<circle cx="${(X+c*cw+cw/2).toFixed(1)}" cy="${(Y+r*ch+ch/2).toFixed(1)}" r="${hi?7:4}" fill="${col2}"/>`;
+      }
+      return s;
+    }
+
+    case "waterfall": {
+      const vals = [0.45, 0.72, 0.90, 0.78, 1.0], bw = (W - 24)/5;
+      s += `<line x1="${X}" y1="${Y+H-4}" x2="${X+W}" y2="${Y+H-4}" stroke="${faint}" stroke-width="1.6"/>`;
+      vals.forEach((v, i) => {
+        const bx = X + 4 + i*bw, bh = (H-16)*v, by = Y + H - 4 - bh, c = i===2 ? a1 : a2;
+        s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${(bw-8).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${T.panel}" stroke="${c}" stroke-width="2.2"/>`;
+      });
+      return s;
+    }
+
+    case "failclosed": {
+      const cx = X+W/2, cy = Y+H/2;
+      s += `<line x1="${X}" y1="${cy}" x2="${cx-26}" y2="${cy}" stroke="${a2}" stroke-width="3"/>`;
+      s += `<rect x="${cx-26}" y="${Y+10}" width="52" height="${H-20}" rx="8" fill="${T.panel}" stroke="${a1}" stroke-width="2.6" color="${a1}"${g}/>`;
+      s += `<line x1="${cx-11}" y1="${cy-11}" x2="${cx+11}" y2="${cy+11}" stroke="${a1}" stroke-width="3"/>`;
+      s += `<line x1="${cx+11}" y1="${cy-11}" x2="${cx-11}" y2="${cy+11}" stroke="${a1}" stroke-width="3"/>`;
+      s += `<line x1="${cx+26}" y1="${cy}" x2="${X+W}" y2="${cy}" stroke="${faint}" stroke-width="2" stroke-dasharray="5 5"/>`;
+      return s;
+    }
+
+    case "heartbeat": {
+      const my = Y+H*0.56;
+      s += `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="8" fill="${T.panel}" stroke="${faint}" stroke-width="1.4"/>`;
+      const pts = [[0.04,0],[0.24,0],[0.30,-0.36],[0.36,0.34],[0.42,-0.18],[0.48,0],[0.68,0],[0.74,-0.38],[0.80,0.34],[0.86,-0.16],[0.94,0]]
+        .map(([ kx, ky ]) => `${(X+W*kx).toFixed(1)},${(my+H*ky).toFixed(1)}`).join(" L");
+      s += `<path d="M${pts}" fill="none" stroke="${a2}" stroke-width="2.8" color="${a2}"${g}/>`;
+      s += `<circle cx="${(X+W*0.94).toFixed(1)}" cy="${my.toFixed(1)}" r="5.5" fill="${a1}"/>`;
+      return s;
+    }
+
+    case "jurisdictions": {
+      const cx = X+W/2, cy = Y+H/2, R0 = Math.min(W,H)*0.38;
+      s += `<circle cx="${cx}" cy="${cy}" r="${(R0*0.42).toFixed(1)}" fill="${T.panel}" stroke="${a2}" stroke-width="2.4"/>`;
+      s += `<circle cx="${cx}" cy="${cy}" r="${R0.toFixed(1)}" fill="none" stroke="${faint}" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+      for(let i=0;i<8;i++){
+        const an = -Math.PI/2 + i*Math.PI/4, nx = cx+Math.cos(an)*R0, ny = cy+Math.sin(an)*R0, c = i%3===0 ? a1 : a2;
+        s += `<line x1="${(cx+Math.cos(an)*R0*0.42).toFixed(1)}" y1="${(cy+Math.sin(an)*R0*0.42).toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${c}" stroke-width="1.6"/>`;
+        s += `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="8" fill="${T.panel}" stroke="${c}" stroke-width="2"/>`;
+      }
+      return s;
+    }
+
+    case "rrfmerge": {
+      const cy = Y+H/2;
+      s += `<rect x="${X}" y="${Y+6}" width="${W*0.28}" height="${H*0.36}" rx="5" fill="${T.panel}" stroke="${a2}" stroke-width="2"/>`;
+      s += `<rect x="${X}" y="${Y+H*0.58}" width="${W*0.28}" height="${H*0.36}" rx="5" fill="${T.panel}" stroke="${a1}" stroke-width="2"/>`;
+      s += `<polygon points="${X+W*0.44},${Y+H*0.2} ${X+W*0.66},${Y+H*0.34} ${X+W*0.66},${Y+H*0.66} ${X+W*0.44},${Y+H*0.8}" fill="${T.panel}" stroke="${ink}" stroke-width="2.2"/>`;
+      s += `<line x1="${X+W*0.28}" y1="${Y+6+H*0.18}" x2="${X+W*0.44}" y2="${cy-10}" stroke="${a2}" stroke-width="2.2"/>`;
+      s += `<line x1="${X+W*0.28}" y1="${Y+H*0.76}" x2="${X+W*0.44}" y2="${cy+10}" stroke="${a1}" stroke-width="2.2"/>`;
+      s += `<rect x="${X+W*0.76}" y="${cy-18}" width="${W*0.24}" height="36" rx="5" fill="${T.panel}" stroke="${a2}" stroke-width="2.4"/>`;
+      s += `<line x1="${X+W*0.66}" y1="${cy}" x2="${X+W*0.76}" y2="${cy}" stroke="${a2}" stroke-width="2.6"/>`;
+      return s;
+    }
+
+    case "quorum": {
+      const cx = X+W/2, cy = Y+H/2, R0 = Math.min(W,H)*0.38;
+      s += `<circle cx="${cx}" cy="${cy}" r="${R0.toFixed(1)}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+      for(let i=0;i<7;i++){
+        const an = -Math.PI/2 + i*2*Math.PI/7, nx = cx+Math.cos(an)*R0, ny = cy+Math.sin(an)*R0, yes = i < 5;
+        s += `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="7.5" fill="${yes?a2:T.panel}" stroke="${yes?a2:a1}" stroke-width="2"/>`;
+      }
+      s += `<rect x="${cx-16}" y="${cy-14}" width="32" height="28" rx="5" fill="${T.panel}" stroke="${a2}" stroke-width="2.2"/>`;
+      return s;
+    }
   }
   return "";
 }
@@ -3060,7 +3322,12 @@ function chrome(T, o = {}){
       <path d="M${gs||24} 0 L0 0 0 ${gs||24}" fill="none" stroke="${T.grid}" stroke-width="0.9"/></pattern>
     <pattern id="ehatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <line x1="0" y1="0" x2="0" y2="9" stroke="${T.hatch}" stroke-width="1.3"/></pattern>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="${T.hatch}" stroke-width="1.4"/></pattern>
     <filter id="eglow" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="currentColor" flood-opacity="0.85"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="currentColor" flood-opacity="0.45"/></filter>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
       <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="currentColor" flood-opacity="0.85"/>
       <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="currentColor" flood-opacity="0.45"/></filter>
     <filter id="esoft" x="-25%" y="-25%" width="150%" height="160%">
@@ -4511,8 +4778,152 @@ const TEMPLATES_M40 = [
 ];
 
 
+/* ---------- 12 Systems, Compliance, AI Gateway & Quant Executive Templates ---------- */
+const TEMPLATES_SYSTEMS = [
+  { id:"t-sys-twolane", name:"Two-lane AI router", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("AI GATEWAY & DATA SOVEREIGNTY"), TITLE("Two-lane routing prevents cross-jurisdiction spillover"),
+    D_(7.2,1.45,5.6,4.7,"H57",{detail:2}),
+    C_(0.44,1.52,6.4,2.15,{stroke:"accent1",sw:2}),
+    T_(0.68,1.68,5.9,0.3,"LANE: EU SOVEREIGN (HARD-LOCKED)",{size:11,bold:true,fill:"accent1",track:1.5}),
+    T_(0.68,2.06,5.9,1.4,"Regulated, regional, or prospect-scoped payloads stay inside contractually bound EU endpoints. Upstream 429s fail closed to deterministic Replay.",{size:13.5,fill:"ink"}),
+    C_(0.44,3.92,6.4,2.15,{stroke:"accent2",sw:2}),
+    T_(0.68,4.08,5.9,0.3,"LANE: GENERAL HIGH-THROUGHPUT",{size:11,bold:true,fill:"accent2",track:1.5}),
+    T_(0.68,4.46,5.9,1.4,"Pre-dispatch regex firewall blocks VAT, IBAN, email, and phone tokens before any socket opens across 9 card-free inference pools.",{size:13.5,fill:"ink"}),
+    ...VERDICT("Zero cross-lane fallback by construction, enforced in code before token spend.")]},
+
+  { id:"t-sys-jurisdictions", name:"Global compliance ring", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("DISTRIBUTED GLOBAL OPERATIONS"), TITLE("One canonical register, country-scoped rules at the edge"),
+    D_(0.44,1.45,5.8,4.75,"H64",{detail:2}),
+    { id:uid(), type:"table", x:6.55, y:1.55, w:6.3, h:3.15, z:++Z, header:true, band:true, size:12.5, accentCol:2,
+      aligns:["left","left","left"], keyCells:[],
+      rows:[["Jurisdiction","Inheritance","Enforced Edge Rule"],["GLOBAL Core","55 base files","Shared protocol & schema contracts"],["Country Scope","75 local files","Default-deny inScope() RBAC filter"],["Mover / Leaver","Revoke -> Grant","Zero unowned files on offboarding"],["Staleness Gate","Day 14 / Day 30","Mandatory banner before agent use"]] },
+    { id:uid(), type:"callout", x:6.55, y:4.92, w:6.3, h:1.22, z:++Z, kind:"key", label:"Distributed Scale Invariant",
+      text:"Adding a 41st country instantiates 75 deterministic templates without mutating global governance code.", size:13 },
+    ...VERDICT("Local legal nuance scales cleanly when inheritance and scope checks are deterministic.")]},
+
+  { id:"t-sys-roi-payback", name:"ROI & payback model", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("EXECUTIVE BUSINESS CASE"), TITLE("Structural search & rework waste recovered within Year 1"),
+    C_(0.44,1.5,3.95,1.55,{stroke:"accent1",sw:2}), T_(0.66,1.66,3.5,0.28,"ANNUAL GROSS FRICTION",{size:10.5,bold:true,fill:"accent1",track:1.4}),
+    T_(0.66,2.02,3.5,0.58,"EUR 495,000",{size:29,bold:true}), T_(0.66,2.64,3.5,0.3,"100 seats · 30 min/day · EUR 45/h",{size:11.5,fill:"mist"}),
+    C_(4.66,1.5,3.95,1.55,{stroke:"accent2",sw:2}), T_(4.88,1.66,3.5,0.28,"RECOVERABLE BAND (40-60%)",{size:10.5,bold:true,fill:"accent2",track:1.4}),
+    T_(4.88,2.02,3.5,0.58,"EUR 198k - 297k",{size:27,bold:true,fill:"accent2"}), T_(4.88,2.64,3.5,0.3,"Conservative to target steady-state",{size:11.5,fill:"mist"}),
+    C_(8.88,1.5,3.98,1.55,{stroke:"faint",sw:1.6}), T_(9.10,1.66,3.5,0.28,"BUILD & RUN INPUTS",{size:10.5,bold:true,fill:"mist",track:1.4}),
+    T_(9.10,2.02,3.5,0.58,"~2.1 Months",{size:28,bold:true}), T_(9.10,2.64,3.5,0.3,"EUR 25.2k build · EUR 9.9k/yr maint.",{size:11.5,fill:"mist"}),
+    D_(0.44,3.28,5.4,2.95,"H63",{detail:2}),
+    { id:uid(), type:"table", x:6.1, y:3.32, w:6.76, h:2.85, z:++Z, header:true, band:true, size:12.5, accentCol:3,
+      aligns:["left","right","right","right"], keyCells:[],
+      rows:[["Scenario","Seats","Baseline Min","Net Annual Benefit"],["Conservative (40%)","100","30 min/day","EUR 188,100"],["Target Case (60%)","100","30 min/day","EUR 287,100"],["Scale Team (50%)","150","30 min/day","EUR 361,350"]] },
+    ...VERDICT("Zero recurring SaaS license expansion: runs inside existing workspace & free tiers.")]},
+
+  { id:"t-sys-self-healing", name:"Self-healing & watchman", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("AUTONOMOUS GOVERNANCE"), TITLE("10 internal controls supervised by an external dead-man switch"),
+    D_(6.9,1.5,5.95,2.55,"H68",{detail:2}),
+    C_(0.44,1.5,6.2,2.55,{stroke:"accent2",sw:2}),
+    T_(0.68,1.68,5.7,0.28,"5 SCHEDULED SCANNERS (SC-001..SC-005)",{size:11,bold:true,fill:"accent2",track:1.4}),
+    T_(0.68,2.06,5.7,1.8,"• SC-001 Metadata Integrity (07:00 UTC)\n• SC-002 Single Daily Freshness Scan (98.2% run cut)\n• SC-003 Forward/Reverse State Reconciler\n• SC-004 Container ACL Reconciler · SC-005 Run Auditor",{size:13,lh:1.42}),
+    C_(0.44,4.26,6.2,2.0,{stroke:"accent1",sw:2}),
+    T_(0.68,4.42,5.7,0.28,"5 REAL-TIME EVENT DETECTORS (DT-001..DT-005)",{size:11,bold:true,fill:"accent1",track:1.4}),
+    T_(0.68,4.78,5.7,1.3,"Audit write-failure halt (DT-001), Mover revoke-first guard (DT-002), Leaver zero-unowned gate (DT-003), Default-deny scope block (DT-004), 14-day stuck card check (DT-005).",{size:12.5,lh:1.38}),
+    { id:uid(), type:"callout", x:6.9, y:4.26, w:5.95, h:2.0, z:++Z, kind:"warn", label:"HB-001 · Watching the Watchman",
+      text:"If SC-005 fails to send its signed 08:00 UTC completion ping before 08:15 UTC, an independent external monitor pages Administrators out-of-band.", size:13 },
+    ...VERDICT("Silent cron death is impossible when absence itself triggers the P1 alarm.")]},
+
+  { id:"t-sys-hybrid-rag", name:"Hybrid RRF grounding", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("KNOWLEDGE RETRIEVAL"), TITLE("Reciprocal Rank Fusion combines exact codes with semantic intent"),
+    D_(0.44,1.5,5.8,4.7,"H67",{detail:2}),
+    C_(6.55,1.5,6.3,1.45,{stroke:"accent2",sw:1.8}),
+    T_(6.78,1.66,5.8,0.26,"1. LEXICAL PRECISION (POSTGRES TSVECTOR GIN)",{size:10.5,bold:true,fill:"accent2",track:1.4}),
+    T_(6.78,2.0,5.8,0.82,"Captures exact policy codes, country prefixes (CMP_BE_003), SKU flags, and regulatory article numbers that dense vectors blur.",{size:12.8}),
+    C_(6.55,3.12,6.3,1.45,{stroke:"accent1",sw:1.8}),
+    T_(6.78,3.28,5.8,0.26,"2. SEMANTIC RECALL (PGVECTOR 1024-DIM HNSW)",{size:10.5,bold:true,fill:"accent1",track:1.4}),
+    T_(6.78,3.62,5.8,0.82,"Multilingual embeddings match natural-language operator questions across EN, NL, and FR playbooks without keyword guessing.",{size:12.8}),
+    C_(6.55,4.74,6.3,1.45,{stroke:"faint",sw:1.6}),
+    T_(6.78,4.9,5.8,0.26,"3. MARKET SCOPE & STALENESS CITATION GATE",{size:10.5,bold:true,fill:"ink",track:1.4}),
+    T_(6.78,5.24,5.8,0.82,"Restricts chunks to GLOBAL + caller market and injects mandatory REVIEW_DUE warnings on any overdue source.",{size:12.8}),
+    ...VERDICT("Every answer cites verifiable [DOC_ID] playbooks; zero ungrounded policy generation.")]},
+
+  { id:"t-sys-osint-rubric", name:"OSINT & readiness rubric", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("DETERMINISTIC ENRICHMENT"), TITLE("Observable corporate signals replace hallucinated research"),
+    D_(7.3,1.45,5.55,4.7,"H60",{detail:2}),
+    { id:uid(), type:"table", x:0.44, y:1.52, w:6.55, h:3.25, z:++Z, header:true, band:true, size:12.5, accentCol:1,
+      aligns:["left","right","left"], keyCells:[],
+      rows:[["Readiness Pillar","Max Pts","Deterministic Signal Source"],["1. Commerce Stack","2.6","HTML head CMS & catalog footprint"],["2. Tag & Pixel Hygiene","2.8","GTM/GA4 + paid social pixel + CAPI"],["3. EU Consent Posture","2.4","Cookiebot / OneTrust / Didomi / CMv2"],["4. CRM & DMARC","2.2","Cloudflare DoH SPF/ESP + DMARC policy"]] },
+    { id:uid(), type:"callout", x:0.44, y:4.98, w:6.55, h:1.2, z:++Z, kind:"key", label:"SSRF + Corporate-Only PII Boundary",
+      text:"Blocks private IP literals at ingress and scrubs personal emails/phones in RAM before any persona prompt.", size:13 },
+    ...VERDICT("Where a fact cannot be verified deterministically, the system outputs unconfirmable.")]},
+
+  { id:"t-sys-quorum-lock", name:"Maker-checker & quorum", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("STATE MACHINE INTEGRITY"), TITLE("Separate authoring from approval, and lock before cutoff"),
+    D_(0.44,1.5,5.6,4.7,"H65",{detail:2}),
+    C_(6.35,1.55,6.5,1.42,{stroke:"accent2",sw:1.8}), K_(6.55,1.78,0.44,1,"accent2"),
+    T_(7.15,1.68,5.5,0.32,"Verify state before recording completion",{size:15,bold:true}),
+    T_(7.15,2.04,5.5,0.8,"Re-read target node parentage or settlement receipt before advancing the canonical register.",{size:12.8,fill:"mist"}),
+    C_(6.35,3.15,6.5,1.42,{stroke:"accent1",sw:1.8}), K_(6.55,3.38,0.44,2,"accent1"),
+    T_(7.15,3.28,5.5,0.32,"Enforce server-clock cutoffs (DB NOW())",{size:15,bold:true}),
+    T_(7.15,3.64,5.5,0.8,"Never trust client timestamps; freeze mutations and dealing queues deterministically at T - 15m.",{size:12.8,fill:"mist"}),
+    C_(6.35,4.75,6.5,1.42,{stroke:"faint",sw:1.6}), K_(6.55,4.98,0.44,3,"ink"),
+    T_(7.15,4.88,5.5,0.32,"Storage-engine append-only audit trail",{size:15,bold:true}),
+    T_(7.15,5.24,5.5,0.8,"REVOKE UPDATE/DELETE + idempotency keys + SHA-256 hash chain preserve tamper-evident history.",{size:12.8,fill:"mist"}),
+    ...VERDICT("Async distributed workflows stay trustworthy when state transitions fail closed.")]},
+
+  { id:"t-sys-monte-carlo", name:"Calibration & tail risk", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("QUANTITATIVE RISK CONTROL"), TITLE("Proper scoring calibration paired with 1,000-path tail stress"),
+    D_(0.44,1.5,5.9,4.7,"H69",{detail:2}),
+    { id:uid(), type:"table", x:6.6, y:1.55, w:6.25, h:3.1, z:++Z, header:true, band:true, size:12.2, accentCol:3,
+      aligns:["left","right","right","right"], keyCells:[],
+      rows:[["Allocation Regime","Median NAV","P05 Worst VaR","DD >= 30%"],["1/4 Kelly (5% Cap)","13.08 VU","10.30 VU","0.3%"],["Flat 2.0% Unit","13.39 VU","9.78 VU","2.6%"],["1/2 Kelly (12% Cap)","14.00 VU","8.69 VU","18.2%"],["Full Kelly (Uncapped)","15.22 VU","5.85 VU","75.7%"]] },
+    { id:uid(), type:"callout", x:6.6, y:4.88, w:6.25, h:1.3, z:++Z, kind:"warn", label:"Parameter Estimation Variance",
+      text:"Quarter-Kelly captures 43.75% of theoretical log-growth while cutting return variance by 93.75%.", size:13 },
+    ...VERDICT("Surviving estimation error matters more than maximizing point-estimate expected value.")]},
+
+  { id:"t-sys-rollout-9stage", name:"9-stage gated rollout", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("DEPLOYMENT METHODOLOGY"), TITLE("Nine-stage gated rollout with 14-day operational burn-in"),
+    M_(0.5,1.45,12.3,2.75,"gantt",{stroke:"accent2",fill:"accent1"}),
+    C_(0.44,4.45,3.95,1.75,{stroke:"accent2",sw:1.8}),
+    T_(0.66,4.62,3.5,0.28,"STAGES 0-3 · FOUNDATION",{size:10.5,bold:true,fill:"accent2",track:1.3}),
+    T_(0.66,4.96,3.5,1.1,"Schema split, T10 audit halt guard, staging sandbox, and 10-day default triage rule.",{size:12.5}),
+    C_(4.66,4.45,3.95,1.75,{stroke:"accent1",sw:1.8}),
+    T_(4.88,4.62,3.5,0.28,"STAGES 4-6 · SINGLE-MARKET GATE",{size:10.5,bold:true,fill:"accent1",track:1.3}),
+    T_(4.88,4.96,3.5,1.1,"Bot command validation, synthetic fault injection across Categories A-E, and pilot sign-off.",{size:12.5}),
+    C_(8.88,4.45,3.98,1.75,{stroke:"faint",sw:1.6}),
+    T_(9.10,4.62,3.5,0.28,"STAGES 7-8 · 39-MARKET SCALE",{size:10.5,bold:true,fill:"ink",track:1.3}),
+    T_(9.10,4.96,3.5,1.1,"Wave provisioning + 14 consecutive clean nights across SC-001..SC-005 and HB-001.",{size:12.5}),
+    ...VERDICT("No scale-out wave launches until the prior gate passes deterministic exit criteria.")]},
+
+  { id:"t-sys-incident-sla", name:"Fault & P1 SLA matrix", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("OPERATIONAL RESILIENCE"), TITLE("29 classified faults mapped to deterministic correction tiers"),
+    D_(8.45,1.5,4.4,4.65,"H58",{detail:2}),
+    { id:uid(), type:"table", x:0.44, y:1.55, w:7.75, h:4.6, z:++Z, header:true, band:true, size:12.5, accentCol:1,
+      aligns:["left","left","left","left"], keyCells:[],
+      rows:[["Category","Severity & SLA","Representative Faults","Automated Response"],["A. Metadata","P3 · 24h","Missing owner/cadence (F-001..005)","SC-001 flags + notifies FLM"],["B. Structural","P2 · 8h","Day-30 overdue / broken links","SC-002 escalates & archives"],["C. Data Integrity","P1 · 2h","Register vs Wiki drift (F-027/028)","SC-003 forward/reverse heal"],["D. Operational","P1 · 2h","T10 write failure (F-013b)","DT-001 halts mutations"],["E. Access & RBAC","P1 · 2h","ACL drift / Leaver miss (F-019/023)","SC-004 + DT-003 lock gate"]] },
+    ...VERDICT("3-Strike Rule: >= 3 identical faults in 30 days triggers structural root-cause review.")]},
+
+  { id:"t-sys-zero-trust", name:"Zero-trust reviewer access", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("ACCESS & QUOTA SECURITY"), TITLE("Five defense layers protect live APIs on a public portfolio"),
+    D_(0.44,1.48,5.3,4.7,"H66",{detail:2}),
+    C_(6.05,1.52,6.8,4.65,{stroke:"accent2",sw:1.8}),
+    T_(6.32,1.72,6.25,0.3,"DEFENSE-IN-DEPTH EXECUTION CHAIN",{size:11,bold:true,fill:"accent2",track:1.5}),
+    T_(6.32,2.14,6.25,3.85,"1. Passive Zero-Cookie Replay Default (ePrivacy Art. 5(3))\n2. Self-Hosted SHA-256 ALTCHA PoW + Rotating Salted IP Cap\n3. Manual Owner Approval Queue via Telegram (0 public auto-mint)\n4. Salted HMAC Grant Storage + #code= URL Fragment Scrubbing\n5. Atomic FOR UPDATE Token Reservation (25 calls / 48h TTL)",{size:13.8,lh:1.55}),
+    ...VERDICT("Reviewers experience real live systems without exposing unbounded API keys.")]},
+
+  { id:"t-sys-cross-surface", name:"Cross-surface publishing", group:"Systems & Exec", build:()=>[
+    ...EYEBROW("SIGNAL PUBLISHING PIPELINE"), TITLE("Author once as typed blocks, render natively to every surface"),
+    D_(0.44,1.5,5.6,4.7,"H70",{detail:2}),
+    C_(6.32,1.55,6.54,2.15,{stroke:"accent2",sw:2}),
+    T_(6.56,1.72,6.0,0.28,"SIGNAL STUDIO · 16:9 PRESENTATION STAGE",{size:11,bold:true,fill:"accent2",track:1.4}),
+    T_(6.56,2.08,6.0,1.4,"6 switchable themes, 70 parameterized vector machines (H01..H70), 23 circuit motifs, 10 artifact modules, native PPTX/SVG/4K PNG export, and 1-click Send to Docs.",{size:13}),
+    C_(6.32,3.95,6.54,2.2,{stroke:"accent1",sw:2}),
+    T_(6.56,4.12,6.0,0.28,"SIGNAL PRESS · PORTRAIT A4 DOCUMENT DESIGNER",{size:11,bold:true,fill:"accent1",track:1.4}),
+    T_(6.56,4.48,6.0,1.5,"12 typed schema blocks, blocking pre-export lint gate (leak, dash, provenance, client-PDF block), exporting editable OOXML DOCX, Google Docs, Dark/Light PDF, and 600px Email HTML.",{size:13}),
+    ...VERDICT("Zero broken Word textboxes, zero dark-on-dark print waste, zero unlinted exports.")]}
+];
+
 /* ---------- build a slide from a template ---------- */
-const ALL_TEMPLATES = () => (typeof TEMPLATES_M40 !== "undefined") ? [...TEMPLATES, ...TEMPLATES_M40] : TEMPLATES;
+const ALL_TEMPLATES = () => [
+  ...TEMPLATES,
+  ...(typeof TEMPLATES_SYSTEMS !== "undefined" ? TEMPLATES_SYSTEMS : []),
+  ...(typeof TEMPLATES_M40 !== "undefined" ? TEMPLATES_M40 : [])
+];
 function fromTemplate(id){
   const t = ALL_TEMPLATES().find(x => x.id === id);
   Z = 0;
@@ -5187,14 +5598,121 @@ document.getElementById("ins-line").onclick = () => add({ type:"line", x:2, y:3.
 document.getElementById("ins-arrow").onclick = () => add({ type:"line", x:2, y:3.5, w:4, h:0, stroke:"accent1", sw:2, arrow:true });
 document.getElementById("ins-card").onclick = () => add({ type:"card", x:2, y:2, w:4, h:2.4, fill:"panel", stroke:"accent2", sw:1.8 });
 document.getElementById("ins-chip").onclick = () => add({ type:"chip", x:1, y:1, w:0.45, h:0.45, text:"1", fill:"accent1" });
+function addMany(arr){ push(); const ids = arr.map(o => { o.id = uid(); o.z = ++ZTOP; objs().push(o); return o.id; }); sel = ids; drawAll(); }
 document.getElementById("ins-motif").onchange = e => {
   if(!e.target.value) return;
   const m = e.target.value;
   const sz = { hexpath:[6,1.2], splitring:[2.2,2.2], hexnest:[2.4,2.4], isoplatform:[3.1,1.6], gauge:[3.4,3.4], fader:[2.4,3.9],
-               vault:[5,5], hexstack:[6.5,4.8], gearcross:[6,4.5], shield:[4.6,4.6], chevron:[1.2,0.9], pill:[3,0.44], gantt:[12,4.5] }[m];
+               vault:[5,5], hexstack:[6.5,4.8], gearcross:[6,4.5], shield:[4.6,4.6], chevron:[1.2,0.9], pill:[3,0.44], gantt:[12,4.5],
+               twolane:[5.8,2.8], radar5:[3.8,3.8], funnel4:[4.2,3.6], heatmap4:[3.6,3.6], waterfall:[5.4,3.2],
+               failclosed:[5.0,1.8], heartbeat:[5.6,2.2], jurisdictions:[4.0,4.0], rrfmerge:[5.6,2.8], quorum:[3.8,3.8] }[m] || [4,3];
   add({ type:"motif", motif:m, x:3, y:2, w:sz[0], h:sz[1], stroke:"accent1", fill:"accent2",
         pct:0.8, level:0.8, traces:7, open:false });
   e.target.value = "";
+};
+(() => {
+  const hs = document.getElementById("ins-hero-top");
+  if (!hs || typeof HEROES === "undefined") return;
+  Object.keys(HEROES).forEach(id => {
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = id + " · " + HEROES[id].name;
+    hs.appendChild(opt);
+  });
+  hs.onchange = e => {
+    if (!e.target.value) return;
+    add({ type:"device", hero:e.target.value, x:6.8, y:1.4, w:5.6, h:4.5, detail:2, params:{} });
+    e.target.value = "";
+  };
+})();
+document.getElementById("ins-artifact").onchange = e => {
+  if (!e.target.value) return;
+  const k = e.target.value;
+  e.target.value = "";
+  const ARTIFACTS = {
+    kpi3: () => [
+      { type:"card", x:0.6, y:1.9, w:3.8, h:1.75, fill:"panel", stroke:"accent2", sw:2 },
+      { type:"text", x:0.84, y:2.08, w:3.3, h:0.28, text:"HEADLINE METRIC 01", size:10.5, bold:true, fill:"accent2", track:1.4 },
+      { type:"text", x:0.84, y:2.42, w:3.3, h:0.62, text:"98.2%", size:30, bold:true, fill:"ink" },
+      { type:"text", x:0.84, y:3.12, w:3.3, h:0.32, text:"Metered automation reduction", size:12, fill:"mist" },
+      { type:"card", x:4.75, y:1.9, w:3.8, h:1.75, fill:"panel", stroke:"accent1", sw:2 },
+      { type:"text", x:4.99, y:2.08, w:3.3, h:0.28, text:"HEADLINE METRIC 02", size:10.5, bold:true, fill:"accent1", track:1.4 },
+      { type:"text", x:4.99, y:2.42, w:3.3, h:0.62, text:"EUR 297k", size:30, bold:true, fill:"ink" },
+      { type:"text", x:4.99, y:3.12, w:3.3, h:0.32, text:"Target annual recovered capacity", size:12, fill:"mist" },
+      { type:"card", x:8.9, y:1.9, w:3.8, h:1.75, fill:"panel", stroke:"faint", sw:1.6 },
+      { type:"text", x:9.14, y:2.08, w:3.3, h:0.28, text:"HEADLINE METRIC 03", size:10.5, bold:true, fill:"mist", track:1.4 },
+      { type:"text", x:9.14, y:2.42, w:3.3, h:0.62, text:"< 2 Hours", size:30, bold:true, fill:"ink" },
+      { type:"text", x:9.14, y:3.12, w:3.3, h:0.32, text:"P1 fault resolution SLA ceiling", size:12, fill:"mist" }
+    ],
+    before_after: () => [
+      { type:"card", x:0.6, y:1.8, w:5.85, h:3.6, fill:"panel", stroke:"accent1", sw:2 },
+      { type:"tag", x:0.86, y:2.04, w:1.8, h:0.32, status:"blocked", text:"Legacy Manual" },
+      { type:"text", x:0.86, y:2.52, w:5.3, h:2.6, text:"• Scattered tribal docs across 40+ local drives\n• Silent staleness and conflicting regional rules\n• Manual permission edits leak across movers", size:14, fill:"ink", lh:1.48 },
+      { type:"card", x:6.85, y:1.8, w:5.85, h:3.6, fill:"panel", stroke:"accent2", sw:2 },
+      { type:"tag", x:7.11, y:2.04, w:1.9, h:0.32, status:"ontrack", text:"Engineered Target" },
+      { type:"text", x:7.11, y:2.52, w:5.3, h:2.6, text:"• Single canonical register + 75 local country files\n• Automated Day-14 escalation and Day-30 archive\n• Revoke-first Mover protocol + zero-unowned gate", size:14, fill:"ink", lh:1.48 }
+    ],
+    gate_pair: () => [
+      { type:"callout", x:0.8, y:2.2, w:5.6, h:1.7, kind:"key", label:"Active Safeguard (Cyan)", text:"Verify node parentage via API read-back before writing Published to T1.", size:13.5 },
+      { type:"callout", x:6.9, y:2.2, w:5.6, h:1.7, kind:"warn", label:"Prevented Silent Fault (Pink)", text:"Blocks false-positive Published state (F-027) when async move times out.", size:13.5 }
+    ],
+    two_lane_split: () => [
+      { type:"motif", motif:"twolane", x:0.7, y:2.0, w:5.0, h:2.7, stroke:"accent1", fill:"accent2" },
+      { type:"card", x:6.1, y:1.95, w:6.5, h:1.3, fill:"panel", stroke:"accent1", sw:2 },
+      { type:"text", x:6.34, y:2.12, w:6.0, h:0.95, text:"EU Safe Lane (Hard-Locked): Mistral + Codestral + OVHcloud EU. Zero fallback to non-EU pools.", size:13, bold:true, fill:"ink" },
+      { type:"card", x:6.1, y:3.45, w:6.5, h:1.3, fill:"panel", stroke:"accent2", sw:2 },
+      { type:"text", x:6.34, y:3.62, w:6.0, h:0.95, text:"General High-Speed Lane: 9 card-free pools guarded by pre-dispatch VAT/IBAN/email regex firewall.", size:13, fill:"ink" }
+    ],
+    sla_table: () => [
+      { type:"table", x:1.0, y:1.9, w:11.3, h:3.1, header:true, band:true, size:13, accentCol:1,
+        aligns:["left","left","left","left"], keyCells:[],
+        rows:[["Severity","Resolution SLA","Trigger Condition","Automated Action"],["P1 · Critical","<= 2 Hours","Audit failure, ACL leak, Leaver miss","Halt writes + page ADM out-of-band"],["P2 · Degraded","<= 8 Hours","Retry queue > 90s, Day-30 archive","Buffer writes + escalate to FLM"],["P3 · Hygiene","<= 24 Hours","Missing tag or cadence metadata","Daily 07:00 digest to owner"]] }
+    ],
+    rollout4: () => [
+      { type:"card", x:0.55, y:2.4, w:2.9, h:2.1, fill:"panel", stroke:"accent2", sw:2 },
+      { type:"chip", x:0.75, y:2.6, w:0.42, h:0.42, text:"1", fill:"accent2" },
+      { type:"text", x:0.75, y:3.15, w:2.5, h:1.15, text:"Foundation\nSchema split & T10 audit halt guard", size:13, bold:true, fill:"ink" },
+      { type:"card", x:3.68, y:2.4, w:2.9, h:2.1, fill:"panel", stroke:"accent2", sw:2 },
+      { type:"chip", x:3.88, y:2.6, w:0.42, h:0.42, text:"2", fill:"accent2" },
+      { type:"text", x:3.88, y:3.15, w:2.5, h:1.15, text:"10-Day Triage\nClear legacy backlog with default archive", size:13, bold:true, fill:"ink" },
+      { type:"card", x:6.81, y:2.4, w:2.9, h:2.1, fill:"panel", stroke:"accent1", sw:2 },
+      { type:"chip", x:7.01, y:2.6, w:0.42, h:0.42, text:"3", fill:"accent1" },
+      { type:"text", x:7.01, y:3.15, w:2.5, h:1.15, text:"Pilot Market\nFault injection across Categories A-E", size:13, bold:true, fill:"ink" },
+      { type:"card", x:9.94, y:2.4, w:2.9, h:2.1, fill:"panel", stroke:"ink", sw:1.8 },
+      { type:"chip", x:10.14, y:2.6, w:0.42, h:0.42, text:"4", fill:"ink" },
+      { type:"text", x:10.14, y:3.15, w:2.5, h:1.15, text:"Global Wave\n39-market rollout + 14-night burn-in", size:13, bold:true, fill:"ink" }
+    ],
+    arch_stack3: () => [
+      { type:"card", x:1.4, y:1.65, w:10.5, h:1.25, fill:"panel", stroke:"accent2", sw:2 },
+      { type:"text", x:1.7, y:1.85, w:9.9, h:0.85, text:"PRESENTATION & ARTIFACT LAYER · Read-only consoles, 14 Bot commands, Signal Studio (16:9) & Press (A4)", size:13.5, bold:true, fill:"ink" },
+      { type:"card", x:1.4, y:3.1, w:10.5, h:1.25, fill:"panel", stroke:"accent1", sw:2 },
+      { type:"text", x:1.7, y:3.3, w:9.9, h:0.85, text:"CONTROL & ROUTING LAYER · Pre-dispatch PII gate, 10 self-healing controls + HB-001, lane-locked failover", size:13.5, bold:true, fill:"ink" },
+      { type:"card", x:1.4, y:4.55, w:10.5, h:1.25, fill:"panel", stroke:"faint", sw:1.8 },
+      { type:"text", x:1.7, y:4.75, w:9.9, h:0.85, text:"PERSISTENCE & VECTOR LAYER · PostgreSQL 16 EU (RLS 0 public policies, pgvector HNSW, append-only audit)", size:13.5, bold:true, fill:"ink" }
+    ],
+    readiness_card: () => [
+      { type:"motif", motif:"radar5", x:1.0, y:1.85, w:3.6, h:3.6, stroke:"accent1", fill:"accent2" },
+      { type:"card", x:5.0, y:1.85, w:7.3, h:3.6, fill:"panel", stroke:"accent2", sw:2 },
+      { type:"text", x:5.3, y:2.08, w:6.7, h:0.45, text:"DETERMINISTIC READINESS SCORE: 8.6 / 10", size:18, bold:true, fill:"accent2" },
+      { type:"chart", mode:"stackbar", x:5.3, y:2.75, w:6.7, h:0.95, gap:3, showValues:true, showLabels:true, size:11.5,
+        segs:[{label:"Commerce 2.6",v:26,role:"accent2"},{label:"Tags 2.4",v:24,role:"accent1"},{label:"Consent 2.2",v:22,role:"accent2"},{label:"CRM 1.4",v:14,role:"faint"}] },
+      { type:"text", x:5.3, y:4.0, w:6.7, h:1.2, text:"Computed strictly from Cloudflare DoH, bounded HTML head scan, and official state registries. Missing signals report unconfirmable.", size:12.8, fill:"mist" }
+    ],
+    roi_formula: () => [
+      { type:"card", x:1.1, y:2.1, w:11.1, h:2.6, fill:"panel", stroke:"accent2", sw:2.2 },
+      { type:"text", x:1.45, y:2.35, w:10.4, h:0.35, text:"REPRODUCIBLE LEAN CAPACITY & PAYBACK FORMULA", size:11, bold:true, fill:"accent2", track:1.6 },
+      { type:"text", x:1.45, y:2.85, w:10.4, h:0.75, text:"Net_Benefit = (Seats x 220d x Hours_Lost x Rate x Recovery%) - Annual_Maint", size:19, bold:true, fill:"ink" },
+      { type:"text", x:1.45, y:3.75, w:10.4, h:0.65, text:"Reference baseline: 100 seats x 220d x 0.50h x EUR 45/h = EUR 495,000 gross -> EUR 198k to 297k gross recovery.", size:13, fill:"mist" }
+    ],
+    provenance_bar: () => [
+      { type:"card", x:0.5, y:5.75, w:12.3, h:0.62, fill:"panel", stroke:"faint", sw:1.4 },
+      { type:"tag", x:0.72, y:5.9, w:1.45, h:0.32, status:"ontrack", text:"VERIFIED" },
+      { type:"tag", x:2.32, y:5.9, w:1.5, h:0.32, status:"atrisk", text:"REPORTED" },
+      { type:"tag", x:3.98, y:5.9, w:1.85, h:0.32, status:"blocked", text:"UNCONFIRMABLE" },
+      { type:"text", x:6.05, y:5.88, w:6.5, h:0.36, text:"Deterministic Fact Boundary: every quantitative claim binds to a registered source_id.", size:11.8, fill:"mist", valign:"middle" }
+    ]
+  };
+  if (ARTIFACTS[k]) addMany(ARTIFACTS[k]());
 };
 document.getElementById("ins-mark").onclick = () => add({ type:"mark", x:0.6, y:6.4, w:0.22, h:0.22 });
 document.getElementById("ins-callout").onclick = () => add({ type:"callout", x:3, y:2.5, w:5, h:1.5, kind:"key", label:"Key point", text:"The one thing they must not miss.", size:14 });
@@ -5508,7 +6026,12 @@ document.getElementById("pptx").onclick = async () => {
         } else if(o.type === "device"){
           const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW} ${SH}" width="${SW}" height="${SH}">${
             `<defs>${typeof shadeDefs === "function" ? shadeDefs(deviceSkin(t,o)) : ""}
+             <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+               <line x1="0" y1="0" x2="0" y2="10" stroke="${t.hatch}" stroke-width="1.4"/></pattern>
              <filter id="eglow" x="-60%" y="-60%" width="220%" height="220%">
+             <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="currentColor" flood-opacity="0.85"/>
+             <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="currentColor" flood-opacity="0.45"/></filter>
+             <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
              <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="currentColor" flood-opacity="0.85"/>
              <feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="currentColor" flood-opacity="0.45"/></filter></defs>`
             }${drawObj(o, t)}</svg>`;

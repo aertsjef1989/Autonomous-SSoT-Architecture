@@ -54,11 +54,34 @@ const REPLAY_DOCS: ReplayDocRow[] = [
 ];
 
 const DETECTORS = [
-  { code: 'SC-001', kind: 'Scheduled (07:00)', name: 'Metadata & Ownership Scanner', state: 'PASS (0 unowned)' },
-  { code: 'SC-002', kind: 'Scheduled (07:30)', name: 'Expected Run Meta-Auditor', state: 'PASS (10/10 controls)' },
-  { code: 'SC-003', kind: 'Scheduled (02:00)', name: 'Forward/Reverse State Reconciliation', state: 'PASS (0 divergent)' },
-  { code: 'DT-001', kind: 'Event Trigger', name: 'Audit Log Write-Failure Halt (P1)', state: 'ARMED' },
-  { code: 'DT-002', kind: 'Event Trigger', name: 'Mover Scope-Change Ownership Guard', state: 'ARMED' },
+  { code: 'SC-001', kind: 'Scanner · Daily 07:00 UTC', name: 'Metadata Integrity Scanner (F-001..F-005)', state: 'PASS (0 unowned)' },
+  { code: 'SC-002', kind: 'Scanner · Daily 07:30 UTC', name: 'Daily Freshness & Escalation Scan (F-006..F-010)', state: 'PASS (98.2% run cut)' },
+  { code: 'SC-003', kind: 'Scanner · Nightly 02:00 UTC', name: 'State Reconciliation Scanner (F-027, F-028)', state: 'PASS (0 divergent)' },
+  { code: 'SC-004', kind: 'Scanner · Nightly 02:30 UTC', name: 'Container Permission Reconciliation (F-019, F-020)', state: 'PASS (0 ACL drift)' },
+  { code: 'SC-005', kind: 'Scanner · Daily 08:00 UTC', name: 'Expected Run Audit Scanner (F-011, F-012)', state: 'PASS (4/4 prior runs)' },
+  { code: 'DT-001', kind: 'Detector · On T10 Write', name: 'Audit Log Failure & Latency Detector (F-013a/b)', state: 'ARMED (Degraded vs Halt)' },
+  { code: 'DT-002', kind: 'Detector · On T4 Scope Update', name: 'Mover Scope-Change Detector (F-029)', state: 'ARMED (Revoke -> Grant)' },
+  { code: 'DT-003', kind: 'Detector · On T4 Deprovision', name: 'Leaver Deprovision & Zero-Unowned Gate (F-023)', state: 'ARMED (48h SLA)' },
+  { code: 'DT-004', kind: 'Detector · On Bot Invocation', name: 'Out-of-Scope Command Detector (F-021, F-022)', state: 'ARMED (Default-Deny)' },
+  { code: 'DT-005', kind: 'Detector · On Queue Poll', name: 'Stuck Approval Card Detector (F-014, F-015)', state: 'ARMED (14-Day Window)' },
+  { code: 'HB-001', kind: 'External Monitor · 08:15 UTC', name: 'Dead-Man Heartbeat Switch (Supervises SC-005)', state: 'DESIGNED (15m Grace)' },
+];
+
+const SSOT_BOT_COMMANDS: Array<{ group: 'Core Utility' | 'Domain Extension'; cmd: string; label: string; sample: string }> = [
+  { group: 'Core Utility', cmd: '/find', label: '01 · /find [topic]', sample: '/find Pixel and Events API deduplication' },
+  { group: 'Core Utility', cmd: '/my-pages', label: '02 · /my-pages', sample: '/my-pages List playbooks in my market scope with review status badges' },
+  { group: 'Core Utility', cmd: '/health', label: '03 · /health [title]', sample: '/health Compute v2 stepped health score and overdue status for active playbook' },
+  { group: 'Core Utility', cmd: '/gap', label: '04 · /gap [question]', sample: '/gap List any REVIEW_DUE documents or missing templates in scope' },
+  { group: 'Core Utility', cmd: '/review', label: '05 · /review [title]', sample: '/review Run view-only agent self-review checklist on active playbook' },
+  { group: 'Core Utility', cmd: '/admin-faults', label: '06 · /admin-faults', sample: '/admin-faults Summarize fault taxonomy F-001 to F-029 and active controls' },
+  { group: 'Core Utility', cmd: '/admin-users', label: '07 · /admin-users', sample: '/admin-users Summarize 6 operating roles (AGT..ADM) and 5 internal tiers (I-0..I-4)' },
+  { group: 'Domain Extension', cmd: '/ask', label: '08 · /ask [question]', sample: '/ask How do browser pixel and CAPI deduplicate events?' },
+  { group: 'Domain Extension', cmd: '/check', label: '09 · /check [vertical] [CC]', sample: '/check Can an NL retail campaign target city radius around Utrecht?' },
+  { group: 'Domain Extension', cmd: '/find-faceted', label: '10 · /find-faceted', sample: '/find-faceted market:BE category:Campaigns objective:conversions' },
+  { group: 'Domain Extension', cmd: '/policy', label: '11 · /policy [category] [CC]', sample: '/policy Summarize Belgian bilingual consent and ad review requirements' },
+  { group: 'Domain Extension', cmd: '/market', label: '12 · /market [CC]', sample: '/market Provide master market overview and localized rules for BE' },
+  { group: 'Domain Extension', cmd: '/vertical', label: '13 · /vertical [name] [CC]', sample: '/vertical Retail and E-Commerce localized playbook for NL' },
+  { group: 'Domain Extension', cmd: '/reconcile', label: '14 · /reconcile [CC]', sample: '/reconcile Audit register vs corpus consistency and permission scope for FR' },
 ];
 
 const MARKETS = ['ALL', 'GLOBAL', 'NL', 'BE', 'FR'] as const;
@@ -512,12 +535,52 @@ export default function SSoTPage() {
           </select>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+          <select
+            aria-label="Select from 14 SSoT Conversational Bot Commands"
+            defaultValue=""
+            onChange={(e) => {
+              if (!e.target.value) return;
+              sendSsotChat(e.target.value);
+              e.target.value = '';
+            }}
+            style={{
+              minHeight: 44,
+              padding: '8px 12px',
+              borderRadius: 8,
+              border: '1px solid #21E0DC',
+              background: '#08090D',
+              color: '#21E0DC',
+              fontSize: 13,
+              fontWeight: 700,
+              maxWidth: '100%',
+              boxSizing: 'border-box',
+            }}
+          >
+            <option value="">Run Any of 14 Bot Commands (7 Core + 7 Domain)...</option>
+            <optgroup label="7 Core Workspace Utilities">
+              {SSOT_BOT_COMMANDS.filter((c) => c.group === 'Core Utility').map((c) => (
+                <option key={c.cmd} value={c.sample}>
+                  {c.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="7 Domain-Specific SSoT Extensions">
+              {SSOT_BOT_COMMANDS.filter((c) => c.group === 'Domain Extension').map((c) => (
+                <option key={c.cmd} value={c.sample}>
+                  {c.label}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+
           {[
-            { cmd: '/ask ', label: '/ask Grounded Q&A', sample: '/ask How do browser pixel and CAPI deduplicate events?' },
-            { cmd: '/check ', label: '/check Audit Scenario', sample: '/check Can an NL retail campaign target city radius around Utrecht?' },
-            { cmd: '/policy ', label: '/policy Market Obligations', sample: '/policy Summarize Belgian bilingual consent requirements' },
-            { cmd: '/gap ', label: '/gap Staleness & Gaps', sample: '/gap List any REVIEW_DUE documents or missing templates in scope' },
+            { label: '/ask Grounded Q&A', sample: '/ask How do browser pixel and CAPI deduplicate events?' },
+            { label: '/check Audit Scenario', sample: '/check Can an NL retail campaign target city radius around Utrecht?' },
+            { label: '/policy Market Rules', sample: '/policy Summarize Belgian bilingual consent requirements' },
+            { label: '/health Stepped Score', sample: '/health Compute v2 stepped health score and overdue status for active playbook' },
+            { label: '/gap Staleness & Gaps', sample: '/gap List any REVIEW_DUE documents or missing templates in scope' },
+            { label: '/market Overview', sample: '/market Provide master market overview and localized rules for BE' },
           ].map((btn) => (
             <button
               key={btn.label}
@@ -863,7 +926,9 @@ export default function SSoTPage() {
         </section>
       ) : null}
 
-      <h2 style={{ fontSize: 17, color: '#21E0DC', marginBottom: 10 }}>Representative Scanners &amp; Event Detectors</h2>
+      <h2 style={{ fontSize: 17, color: '#21E0DC', marginBottom: 10 }}>
+        All 10 Automated Controls (5 Scheduled Scanners + 5 Event Detectors) &amp; HB-001 Watchman
+      </h2>
       <div style={{ overflowX: 'auto', border: '1px solid #232836', borderRadius: 8 }}>
         <table style={{ width: '100%', minWidth: 520, borderCollapse: 'collapse', backgroundColor: '#11141B' }}>
           <thead>

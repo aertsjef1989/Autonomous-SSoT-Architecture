@@ -238,7 +238,7 @@ def main() -> None:
     for hid, content in custom_svgs.items():
         (DEVICES_DIR / f"{hid}.svg").write_text(content, encoding="utf-8")
 
-    all_ids = [f"H{i:02d}" for i in range(1, 64)]
+    all_ids = [f"H{i:02d}" for i in range(1, 71)]
     for hid in all_ids:
         src = DEVICES_DIR / f"{hid}.svg"
         dst = HEROES_DIR / f"{hid}.svg"
@@ -265,7 +265,7 @@ def main() -> None:
                 loc.screenshot(path=str(png_path))
             browser.close()
 
-    print(f"Synced 63/63 Signal SVG + PNG hero devices in {HEROES_DIR} (rendered {len(to_render)} PNGs).")
+    print(f"Synced 70/70 Signal SVG + PNG hero devices in {HEROES_DIR} (rendered {len(to_render)} PNGs).")
 
 
 if __name__ == "__main__":
