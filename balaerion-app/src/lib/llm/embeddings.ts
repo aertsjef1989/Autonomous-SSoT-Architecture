@@ -4,6 +4,7 @@
  *  2. Cohere Trial `embed-multilingual-v3.0` (1024-dim, EN/NL/FR)
  *  3. Graceful `null` fallback so callers seamlessly use PostgreSQL `tsvector` full-text ranking when unset.
  */
+import { captureProviderRateLimits } from '../telemetry/rateLimits';
 
 export async function generateFreeEmbeddings1024(
   texts: string[],
@@ -31,11 +32,15 @@ export async function generateFreeEmbeddings1024(
         signal: controller.signal,
       });
       if (resp.ok) {
+        void captureProviderRateLimits('cloudflare-bge-m3', 'embeddings', resp);
         const json = (await resp.json()) as { result?: { data?: number[][] } };
         const vecs = json?.result?.data;
         if (Array.isArray(vecs) && vecs.length === cleanTexts.length && vecs[0]?.length === 1024) {
           return vecs;
         }
+      } else {
+        const errText = await resp.text().catch(() => '');
+        void captureProviderRateLimits('cloudflare-bge-m3', 'embeddings', resp, errText);
       }
     } catch {
       /* fall through to Cohere or tsvector */
@@ -65,11 +70,15 @@ export async function generateFreeEmbeddings1024(
         signal: controller.signal,
       });
       if (resp.ok) {
+        void captureProviderRateLimits('cohere-embed', 'embeddings', resp);
         const json = (await resp.json()) as { embeddings?: number[][] };
         const vecs = json?.embeddings;
         if (Array.isArray(vecs) && vecs.length === cleanTexts.length && vecs[0]?.length === 1024) {
           return vecs;
         }
+      } else {
+        const errText = await resp.text().catch(() => '');
+        void captureProviderRateLimits('cohere-embed', 'embeddings', resp, errText);
       }
     } catch {
       /* fall through to tsvector */

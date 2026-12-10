@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { dispatchQuotaAlert } from './alerts/telegram';
 import { getSupabaseServer } from './supabase-server';
 import {
   computeGrantCodeHmac,
@@ -73,8 +74,8 @@ export function getCooldownMode(): CooldownMode {
 }
 
 export function getDailyEmailCap(): number {
-  const raw = Number(process.env.GRANT_DAILY_EMAIL_CAP ?? '40');
-  if (!Number.isFinite(raw) || raw < 1) return 40;
+  const raw = Number(process.env.GRANT_DAILY_EMAIL_CAP ?? '20');
+  if (!Number.isFinite(raw) || raw < 1) return 20;
   // Never exceed 90/day so we stay strictly inside Resend's 100/UTC-day free tier (V8)
   return Math.min(Math.floor(raw), 90);
 }
@@ -102,7 +103,8 @@ export async function checkEndpointRateLimit(
   if (!ipPepper || ipPepper.length < 16) {
     return { allowed: false, storeUnavailable: true, resetAtIso: new Date(Date.now() + windowSeconds * 1000).toISOString() };
   }
-  const bucketKey = `${endpoint}:${hashIpForRateLimit(ipPepper, rawIp).slice(0, 48)}`;
+  const ipHash = hashIpForRateLimit(ipPepper, rawIp).slice(0, 48);
+  const bucketKey = `${endpoint}:${ipHash}`;
   const sb = getSupabaseServer();
   if (sb) {
     const { data, error } = await sb.rpc('check_rate_limit', {
@@ -113,8 +115,21 @@ export async function checkEndpointRateLimit(
     if (error || !Array.isArray(data) || data.length === 0) {
       return { allowed: false, storeUnavailable: true, resetAtIso: new Date(Date.now() + windowSeconds * 1000).toISOString() };
     }
-    const row = data[0] as { allowed: boolean; reset_at: string };
-    return { allowed: Boolean(row.allowed), resetAtIso: row.reset_at };
+    const row = data[0] as { allowed: boolean; current_hits?: number; reset_at: string };
+    const allowed = Boolean(row.allowed);
+    if (!allowed && endpoint === 'grant_request') {
+      void dispatchQuotaAlert({
+        alertKey: `ip_abuse:${ipHash}`,
+        severity: 'WARN',
+        title: 'Grant Request IP Abuse Throttle (3/hr)',
+        details: [
+          `Hashed IP: ${ipHash.slice(0, 16)}...`,
+          `Hits: ${row.current_hits ?? limit + 1} / ${limit} in ${windowSeconds}s window`,
+        ],
+        cooldownMinutes: 30,
+      });
+    }
+    return { allowed, resetAtIso: row.reset_at };
   }
 
   if (isEphemeralEnabled()) {
@@ -192,7 +207,37 @@ export async function reserveDailyEmailSlot(): Promise<boolean> {
   if (sb) {
     const { data, error } = await sb.rpc('reserve_daily_email_slot', { p_cap: cap });
     if (error) return false;
-    return Boolean(data);
+    const allowed = Boolean(data);
+    try {
+      const todayUtc = new Date().toISOString().slice(0, 10);
+      const { data: circuit } = await sb
+        .from('daily_usage_circuit')
+        .select('emails_sent, emails_cap')
+        .eq('usage_date', todayUtc)
+        .maybeSingle();
+      const sent = Number(circuit?.emails_sent ?? (allowed ? 0 : cap));
+      const effectiveCap = Math.min(Number(circuit?.emails_cap ?? cap) || cap, cap);
+      if (!allowed || sent >= effectiveCap) {
+        void dispatchQuotaAlert({
+          alertKey: `email_cap_100:${todayUtc}`,
+          severity: 'CRITICAL',
+          title: 'Daily Grant Email Cap Reached (100%)',
+          details: [`Sent: ${sent} / ${effectiveCap}`, `Date (UTC): ${todayUtc}`],
+          cooldownMinutes: 720,
+        });
+      } else if (sent >= Math.ceil(effectiveCap * 0.8)) {
+        void dispatchQuotaAlert({
+          alertKey: `email_cap_80:${todayUtc}`,
+          severity: 'WARN',
+          title: 'Daily Grant Email Cap at 80%',
+          details: [`Sent: ${sent} / ${effectiveCap}`, `Date (UTC): ${todayUtc}`],
+          cooldownMinutes: 720,
+        });
+      }
+    } catch {
+      /* non-fatal alert check */
+    }
+    return allowed;
   }
   if (isEphemeralEnabled()) {
     const st = getEphemeralState();
@@ -571,3 +616,71 @@ export async function reconcileGrantTokens(grantId: string, refundWeighted: numb
     }
   }
 }
+
+export async function checkGlobalDailyTokenCapAlerts(extraOwnerWeightedTokens = 0): Promise<void> {
+  try {
+    const sb = getSupabaseServer();
+    if (!sb) return;
+
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const cap = getDailyWeightedTokenCap();
+
+    if (extraOwnerWeightedTokens > 0) {
+      await sb.from('daily_usage_circuit').upsert(
+        {
+          usage_date: todayUtc,
+          emails_sent: 0,
+          emails_cap: getDailyEmailCap(),
+          used_weighted: 0,
+          cap_weighted: cap,
+          circuit_open: false,
+        },
+        { onConflict: 'usage_date', ignoreDuplicates: true }
+      );
+    }
+
+    const { data: row } = await sb
+      .from('daily_usage_circuit')
+      .select('used_weighted, cap_weighted, circuit_open')
+      .eq('usage_date', todayUtc)
+      .maybeSingle();
+
+    let used = Number(row?.used_weighted ?? 0);
+    if (extraOwnerWeightedTokens > 0 && row) {
+      used += extraOwnerWeightedTokens;
+      await sb
+        .from('daily_usage_circuit')
+        .update({ used_weighted: used, updated_at: new Date().toISOString() })
+        .eq('usage_date', todayUtc);
+    }
+
+    const effectiveCap = Math.min(Number(row?.cap_weighted ?? cap) || cap, cap);
+    if (row?.circuit_open || used >= effectiveCap) {
+      void dispatchQuotaAlert({
+        alertKey: `token_cap_100:${todayUtc}`,
+        severity: 'CRITICAL',
+        title: 'Global Daily Weighted Token Cap Reached (100%)',
+        details: [
+          `Used: ${used.toLocaleString()} / ${effectiveCap.toLocaleString()} weighted tokens`,
+          `Circuit Open: ${Boolean(row?.circuit_open || used >= effectiveCap)}`,
+          `Date (UTC): ${todayUtc}`,
+        ],
+        cooldownMinutes: 720,
+      });
+    } else if (used >= Math.ceil(effectiveCap * 0.8)) {
+      void dispatchQuotaAlert({
+        alertKey: `token_cap_80:${todayUtc}`,
+        severity: 'WARN',
+        title: 'Global Daily Weighted Token Cap at 80%',
+        details: [
+          `Used: ${used.toLocaleString()} / ${effectiveCap.toLocaleString()} weighted tokens`,
+          `Date (UTC): ${todayUtc}`,
+        ],
+        cooldownMinutes: 720,
+      });
+    }
+  } catch {
+    /* non-fatal telemetry alert */
+  }
+}
+

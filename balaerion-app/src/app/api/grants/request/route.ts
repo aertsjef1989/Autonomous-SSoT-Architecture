@@ -9,6 +9,7 @@ import {
   reserveDailyEmailSlot,
 } from '@/lib/grants-store';
 import { extractTransientClientIp } from '@/lib/request-ip';
+import { captureProviderRateLimits } from '@/lib/telemetry/rateLimits';
 import { isTelegramConfigured, sendOwnerTelegramAlert } from '@/lib/telegram-notify';
 
 export const dynamic = 'force-dynamic';
@@ -188,11 +189,14 @@ export async function POST(request: NextRequest) {
         }),
       });
       if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        void captureProviderRateLimits('resend', 'mailer', resp, errText);
         return NextResponse.json(
           { error: 'Email provider throttled or unavailable. Replay Mode remains open without a grant.' },
           { status: 503, headers: { 'Cache-Control': 'no-store' } }
         );
       }
+      void captureProviderRateLimits('resend', 'mailer', resp);
     } catch {
       return NextResponse.json(
         { error: 'Email dispatch failed cleanly. Replay Mode remains open without a grant.' },

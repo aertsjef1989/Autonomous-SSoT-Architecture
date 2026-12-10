@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { GRANT_COOKIE_NAME, verifyGrantSessionCookie } from '@/lib/grants-crypto';
-import { reconcileGrantTokens, reserveGrantTokensAtomic } from '@/lib/grants-store';
+import {
+  checkGlobalDailyTokenCapAlerts,
+  reconcileGrantTokens,
+  reserveGrantTokensAtomic,
+} from '@/lib/grants-store';
 import { enforcePreDispatchGate, normalizeLane, type LaneInput } from '@/lib/lane-guard';
 import { isOwnerAuthenticated } from '@/lib/session-access';
 import {
@@ -75,6 +79,9 @@ export async function POST(request: NextRequest) {
 
   if (isOwnerAuthenticated(request)) {
     const ownerResult = await runPressAssistAction(assistInput);
+    if (!ownerResult.replay && ownerResult.usedTokensWeighted > 0) {
+      void checkGlobalDailyTokenCapAlerts(ownerResult.usedTokensWeighted);
+    }
     return NextResponse.json(ownerResult, { status: 200, headers: { 'Cache-Control': 'no-store' } });
   }
 
@@ -97,6 +104,9 @@ export async function POST(request: NextRequest) {
   const reserveWeighted = Math.max(300, Math.min(Math.ceil(briefOrText.length / 3.5) + 700, 4500));
   const reservation = await reserveGrantTokensAtomic(claims.gid, claims.jti, reserveWeighted);
   if (!reservation.allowed) {
+    if (reservation.circuitOpen || reservation.reason === 'GLOBAL_DAILY_CIRCUIT_OPEN') {
+      void checkGlobalDailyTokenCapAlerts(0);
+    }
     const replayOut = buildReplayAssistOutput(assistInput);
     return NextResponse.json(
       {
@@ -111,8 +121,13 @@ export async function POST(request: NextRequest) {
   const result = await runPressAssistAction(assistInput);
   if (result.replay) {
     await reconcileGrantTokens(claims.gid, reserveWeighted);
-  } else if (result.usedTokensWeighted < reserveWeighted) {
-    await reconcileGrantTokens(claims.gid, reserveWeighted - result.usedTokensWeighted);
+  } else {
+    if (result.usedTokensWeighted < reserveWeighted) {
+      await reconcileGrantTokens(claims.gid, reserveWeighted - result.usedTokensWeighted);
+    }
+    if (result.usedTokensWeighted > 0) {
+      void checkGlobalDailyTokenCapAlerts(0);
+    }
   }
 
   return NextResponse.json(result, { status: 200, headers: { 'Cache-Control': 'no-store' } });

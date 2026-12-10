@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { captureProviderRateLimits } from '@/lib/telemetry/rateLimits';
 import {
   computeDixonColesFixture,
   runCalibrationBacktest,
@@ -122,8 +123,12 @@ export async function GET(request: NextRequest) {
     ]);
 
     if (!standingsResp.ok || !matchesResp.ok) {
+      const failResp = !matchesResp.ok ? matchesResp : standingsResp;
+      const errText = await failResp.text().catch(() => '');
+      void captureProviderRateLimits('football_data', 'sports', failResp, errText);
       throw new Error(`football-data HTTP ${standingsResp.status}/${matchesResp.status}`);
     }
+    void captureProviderRateLimits('football_data', 'sports', matchesResp);
 
     const standingsJson = (await standingsResp.json()) as {
       standings?: Array<{
@@ -175,6 +180,7 @@ export async function GET(request: NextRequest) {
         const oddsUrl = `https://api.the-odds-api.com/v4/sports/soccer_uefa_champs_league/odds/?regions=eu&markets=h2h&oddsFormat=decimal&apiKey=${encodeURIComponent(oddsKey)}`;
         const oddsResp = await fetch(oddsUrl);
         if (oddsResp.ok) {
+          void captureProviderRateLimits('the_odds_api', 'sports', oddsResp);
           const oddsList = (await oddsResp.json()) as Array<{
             home_team?: string;
             away_team?: string;
@@ -196,6 +202,9 @@ export async function GET(request: NextRequest) {
               oddsStatus = 'LIVE';
             }
           }
+        } else {
+          const errText = await oddsResp.text().catch(() => '');
+          void captureProviderRateLimits('the_odds_api', 'sports', oddsResp, errText);
         }
       } catch {
         /* keep model benchmark odds */

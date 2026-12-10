@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { enforcePreDispatchGate, normalizeLane, type LaneInput } from '@/lib/lane-guard';
 import { GRANT_COOKIE_NAME, verifyGrantSessionCookie } from '@/lib/grants-crypto';
-import { reconcileGrantTokens, reserveGrantTokensAtomic } from '@/lib/grants-store';
+import {
+  checkGlobalDailyTokenCapAlerts,
+  reconcileGrantTokens,
+  reserveGrantTokensAtomic,
+} from '@/lib/grants-store';
 import { retrieveWorkspaceContext, type GroundedCitation } from '@/lib/llm/hybrid-retrieval';
 import { dispatchLlmRequest, type LlmMessage } from '@/lib/llm/router';
 import { isOwnerAuthenticated } from '@/lib/session-access';
@@ -186,6 +190,10 @@ export async function POST(request: NextRequest) {
       temperature: 0.2,
     });
 
+    if (!dispatched.replay && dispatched.usedTokensWeighted > 0) {
+      void checkGlobalDailyTokenCapAlerts(dispatched.usedTokensWeighted);
+    }
+
     const replyText =
       dispatched.replay && retrieved.citations.length > 0
         ? buildGroundedReplayReply(mode, dispatched.lane, prompt, retrieved.citations)
@@ -241,6 +249,9 @@ export async function POST(request: NextRequest) {
 
   const reservation = await reserveGrantTokensAtomic(claims.gid, claims.jti, reserveWeighted);
   if (!reservation.allowed) {
+    if (reservation.circuitOpen || reservation.reason === 'GLOBAL_DAILY_CIRCUIT_OPEN') {
+      void checkGlobalDailyTokenCapAlerts(0);
+    }
     const status = reservation.reason === 'GRANT_SESSION_INVALID' || reservation.reason === 'GRANT_EXPIRED' ? 401 : 429;
     return NextResponse.json(
       {
@@ -287,6 +298,9 @@ export async function POST(request: NextRequest) {
       await reconcileGrantTokens(claims.gid, refund);
       actualCharged = dispatched.usedTokensWeighted;
     }
+  }
+  if (!dispatched.replay && actualCharged > 0) {
+    void checkGlobalDailyTokenCapAlerts(0);
   }
 
   const replyText =

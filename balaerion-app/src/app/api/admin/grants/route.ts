@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { issueSingleUseGrant } from '@/lib/grants-store';
 import { isOwnerAuthenticated } from '@/lib/session-access';
+import { captureProviderRateLimits } from '@/lib/telemetry/rateLimits';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,9 +83,12 @@ export async function POST(request: NextRequest) {
             }),
           });
           if (resp.ok) {
+            void captureProviderRateLimits('resend', 'mailer', resp);
             emailDispatched = true;
             emailNotice = `Approved grant link dispatched via Resend to ${recipientEmail}.`;
           } else {
+            const errText = await resp.text().catch(() => '');
+            void captureProviderRateLimits('resend', 'mailer', resp, errText);
             emailNotice = `Grant minted, but Resend returned HTTP ${resp.status}; share the fragment URL manually.`;
           }
         } catch {

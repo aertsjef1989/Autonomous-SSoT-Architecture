@@ -1,3 +1,5 @@
+import { captureProviderRateLimits } from '../telemetry/rateLimits';
+
 export interface OsintCollectorMeta {
   id: string;
   shortName: string;
@@ -317,12 +319,26 @@ export function buildSyntheticOsintFixture(
   };
 }
 
-async function fetchJsonWithTimeout(url: string, init: RequestInit, timeoutMs = 4200): Promise<unknown | null> {
+async function fetchJsonWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs = 4200,
+  providerId?: string
+): Promise<unknown | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, { ...init, signal: ctrl.signal });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      if (providerId) {
+        const errText = await res.text().catch(() => '');
+        void captureProviderRateLimits(providerId, 'osint', res, errText);
+      }
+      return null;
+    }
+    if (providerId) {
+      void captureProviderRateLimits(providerId, 'osint', res);
+    }
     return await res.json();
   } catch {
     return null;
@@ -342,7 +358,8 @@ async function inspectDnsStack(domain: string): Promise<{
     fetchJsonWithTimeout(
       `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`,
       { headers: { Accept: 'application/dns-json' } },
-      3500
+      3500,
+      'dns-doh'
     ),
     fetchJsonWithTimeout(
       `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=TXT`,
@@ -462,7 +479,8 @@ async function inspectFrenchRegistry(queryTerm: string): Promise<{
   const data = (await fetchJsonWithTimeout(
     `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(queryTerm)}&per_page=1`,
     { headers: { Accept: 'application/json' } },
-    3800
+    3800,
+    'fr-siren-open'
   )) as {
     results?: Array<{
       siren?: string;
@@ -502,7 +520,8 @@ async function inspectOptionalKeyedProviders(
     const cbeJson = (await fetchJsonWithTimeout(
       `https://cbeapi.be/api/v1/company/search?name=${encodeURIComponent(entity)}`,
       { headers: { Authorization: `Bearer ${cbeKey}`, Accept: 'application/json' } },
-      3800
+      3800,
+      'cbeapi-be'
     )) as { data?: Array<{ cbe_number_formatted?: string; denomination?: string }> } | null;
     const hit = cbeJson?.data?.[0];
     if (hit?.cbe_number_formatted) {
@@ -520,7 +539,8 @@ async function inspectOptionalKeyedProviders(
     const usJson = (await fetchJsonWithTimeout(
       `https://urlscan.io/api/v1/search/?q=${encodeURIComponent(`domain:${domain}`)}&size=1`,
       { headers: { 'API-Key': urlscanKey, Accept: 'application/json' } },
-      3800
+      3800,
+      'urlscan'
     )) as { results?: Array<{ page?: { server?: string; ip?: string; asnname?: string } }> } | null;
     const p = usJson?.results?.[0]?.page;
     if (p) {
@@ -546,7 +566,8 @@ async function inspectOptionalKeyedProviders(
           max_results: 2,
         }),
       },
-      4500
+      4500,
+      'tavily'
     )) as { results?: Array<{ title?: string; content?: string }> } | null;
     const r0 = tvJson?.results?.[0];
     if (r0?.content) {
@@ -567,7 +588,8 @@ async function inspectOptionalKeyedProviders(
         headers: { 'X-API-KEY': serperKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({ q: `site:${domain}`, num: 2 }),
       },
-      4000
+      4000,
+      'serper'
     )) as { organic?: Array<{ title?: string; snippet?: string }> } | null;
     const o0 = spJson?.organic?.[0];
     if (o0?.snippet) {
@@ -588,7 +610,8 @@ async function inspectOptionalKeyedProviders(
         headers: { 'x-api-key': exaKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: `${entity || domain} company overview`, numResults: 1 }),
       },
-      4200
+      4200,
+      'exa'
     )) as { results?: Array<{ title?: string; url?: string }> } | null;
     const e0 = exaJson?.results?.[0];
     if (e0?.title) {

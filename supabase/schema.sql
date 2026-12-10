@@ -685,3 +685,153 @@ EXCEPTION
     RAISE NOTICE 'pg_cron extension requires dashboard enablement on Supabase Free tier; purge_expired_privacy_state() is ready.';
 END;
 $$;
+
+-- ============================================================================
+-- 7. RATE LIMIT TELEMETRY & TELEGRAM ALERT DEDUPLICATION (ADMIN MONITORING)
+-- ============================================================================
+-- RLS enabled on both tables with ZERO public/anon policies (service_role only).
+
+CREATE TABLE IF NOT EXISTS provider_rate_limit_telemetry (
+  provider_id TEXT PRIMARY KEY,
+  lane TEXT NOT NULL CHECK (lane IN ('eu_sovereign', 'general', 'embeddings', 'osint', 'sports', 'mailer', 'alerts')),
+  last_http_status INTEGER,
+  requests_limit INTEGER,
+  requests_remaining INTEGER,
+  tokens_limit INTEGER,
+  tokens_remaining INTEGER,
+  reset_at TIMESTAMPTZ,
+  retry_after_sec INTEGER,
+  calls_today INTEGER DEFAULT 0,
+  errors_429_today INTEGER DEFAULT 0,
+  last_error_snippet TEXT,
+  usage_date DATE DEFAULT CURRENT_DATE,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS alert_dispatch_log (
+  alert_key TEXT PRIMARY KEY,
+  severity TEXT NOT NULL CHECK (severity IN ('WARN', 'CRITICAL')),
+  last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  hit_count INTEGER NOT NULL DEFAULT 1,
+  last_message TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_alert_dispatch_log_last_sent_at
+  ON alert_dispatch_log (last_sent_at DESC);
+
+ALTER TABLE provider_rate_limit_telemetry ENABLE ROW LEVEL SECURITY;
+ALTER TABLE alert_dispatch_log ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION record_provider_telemetry(
+  p_provider_id TEXT,
+  p_lane TEXT,
+  p_last_http_status INTEGER DEFAULT NULL,
+  p_requests_limit INTEGER DEFAULT NULL,
+  p_requests_remaining INTEGER DEFAULT NULL,
+  p_tokens_limit INTEGER DEFAULT NULL,
+  p_tokens_remaining INTEGER DEFAULT NULL,
+  p_reset_at TIMESTAMPTZ DEFAULT NULL,
+  p_retry_after_sec INTEGER DEFAULT NULL,
+  p_last_error_snippet TEXT DEFAULT NULL
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO provider_rate_limit_telemetry (
+    provider_id,
+    lane,
+    last_http_status,
+    requests_limit,
+    requests_remaining,
+    tokens_limit,
+    tokens_remaining,
+    reset_at,
+    retry_after_sec,
+    calls_today,
+    errors_429_today,
+    last_error_snippet,
+    usage_date,
+    updated_at
+  )
+  VALUES (
+    p_provider_id,
+    p_lane,
+    p_last_http_status,
+    p_requests_limit,
+    p_requests_remaining,
+    p_tokens_limit,
+    p_tokens_remaining,
+    p_reset_at,
+    p_retry_after_sec,
+    1,
+    CASE WHEN p_last_http_status = 429 THEN 1 ELSE 0 END,
+    CASE WHEN p_last_error_snippet IS NOT NULL THEN left(p_last_error_snippet, 300) ELSE NULL END,
+    CURRENT_DATE,
+    NOW()
+  )
+  ON CONFLICT (provider_id) DO UPDATE
+    SET lane = EXCLUDED.lane,
+        last_http_status = COALESCE(EXCLUDED.last_http_status, provider_rate_limit_telemetry.last_http_status),
+        requests_limit = COALESCE(
+          EXCLUDED.requests_limit,
+          CASE WHEN provider_rate_limit_telemetry.usage_date < CURRENT_DATE THEN NULL ELSE provider_rate_limit_telemetry.requests_limit END
+        ),
+        requests_remaining = COALESCE(
+          EXCLUDED.requests_remaining,
+          CASE WHEN provider_rate_limit_telemetry.usage_date < CURRENT_DATE THEN NULL ELSE provider_rate_limit_telemetry.requests_remaining END
+        ),
+        tokens_limit = COALESCE(
+          EXCLUDED.tokens_limit,
+          CASE WHEN provider_rate_limit_telemetry.usage_date < CURRENT_DATE THEN NULL ELSE provider_rate_limit_telemetry.tokens_limit END
+        ),
+        tokens_remaining = COALESCE(
+          EXCLUDED.tokens_remaining,
+          CASE WHEN provider_rate_limit_telemetry.usage_date < CURRENT_DATE THEN NULL ELSE provider_rate_limit_telemetry.tokens_remaining END
+        ),
+        reset_at = COALESCE(EXCLUDED.reset_at, provider_rate_limit_telemetry.reset_at),
+        retry_after_sec = EXCLUDED.retry_after_sec,
+        calls_today = CASE
+          WHEN provider_rate_limit_telemetry.usage_date < CURRENT_DATE THEN 1
+          ELSE COALESCE(provider_rate_limit_telemetry.calls_today, 0) + 1
+        END,
+        errors_429_today = CASE
+          WHEN provider_rate_limit_telemetry.usage_date < CURRENT_DATE THEN (CASE WHEN p_last_http_status = 429 THEN 1 ELSE 0 END)
+          ELSE COALESCE(provider_rate_limit_telemetry.errors_429_today, 0) + (CASE WHEN p_last_http_status = 429 THEN 1 ELSE 0 END)
+        END,
+        last_error_snippet = CASE
+          WHEN p_last_error_snippet IS NOT NULL THEN left(p_last_error_snippet, 300)
+          WHEN p_last_http_status BETWEEN 200 AND 299 THEN NULL
+          ELSE provider_rate_limit_telemetry.last_error_snippet
+        END,
+        usage_date = CURRENT_DATE,
+        updated_at = NOW();
+END;
+$$;
+
+REVOKE ALL ON FUNCTION record_provider_telemetry(TEXT, TEXT, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, TIMESTAMPTZ, INTEGER, TEXT)
+  FROM PUBLIC, anon, authenticated;
+
+-- Extend hourly privacy purge to bound alert_dispatch_log retention (14 days) after Section 7 tables exist
+CREATE OR REPLACE FUNCTION purge_expired_privacy_state()
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  DELETE FROM rate_limit_counters WHERE expires_at <= now();
+  DELETE FROM cooldown_hashes WHERE expires_at <= now();
+  DELETE FROM altcha_replay_nonces WHERE expires_at <= now();
+  UPDATE grants SET status = 'expired' WHERE status IN ('issued', 'redeemed') AND expires_at <= now();
+  DELETE FROM grants WHERE expires_at <= now() - interval '7 days';
+  DELETE FROM daily_usage_circuit WHERE usage_date < CURRENT_DATE - 14;
+  DELETE FROM alert_dispatch_log WHERE last_sent_at < now() - interval '14 days';
+END;
+$$;
+
+REVOKE ALL ON FUNCTION purge_expired_privacy_state() FROM PUBLIC, anon, authenticated;
+
+

@@ -19,3 +19,5 @@ fix_github_repo.sh
 .bookignore.tmp
 docs/
 facts/
+GEMINI.md
+.antigravityignore

@@ -1,4 +1,5 @@
 import { enforcePreDispatchGate, normalizeLane, type Lane, type LaneInput } from '../lane-guard';
+import { captureProviderRateLimits } from '../telemetry/rateLimits';
 import {
   assertModelPermitted,
   assertProviderPermitted,
@@ -138,6 +139,7 @@ async function callSingleProvider(
   assertProviderPermitted(cfg);
   assertModelPermitted(cfg.id, activeModelId, Boolean(cfg.requiresFreeModelSuffix));
 
+  const telemetryLane = cfg.lane === 'safe' ? 'eu_sovereign' : 'general';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
 
@@ -162,8 +164,11 @@ async function callSingleProvider(
         signal: controller.signal,
       });
       if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        void captureProviderRateLimits(cfg.id, telemetryLane, resp, errText);
         return { ok: false, status: resp.status, reason: `HTTP_${resp.status}(${cfg.id})` };
       }
+      void captureProviderRateLimits(cfg.id, telemetryLane, resp);
       const data = (await resp.json()) as {
         result?: { response?: string; usage?: { total_tokens?: number } };
       };
@@ -195,8 +200,11 @@ async function callSingleProvider(
     });
 
     if (!resp.ok) {
+      const errText = await resp.text().catch(() => '');
+      void captureProviderRateLimits(cfg.id, telemetryLane, resp, errText);
       return { ok: false, status: resp.status, reason: `HTTP_${resp.status}(${cfg.id})` };
     }
+    void captureProviderRateLimits(cfg.id, telemetryLane, resp);
 
     const json = (await resp.json()) as {
       choices?: Array<{ message?: { content?: string } }>;

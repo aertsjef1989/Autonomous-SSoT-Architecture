@@ -33,3 +33,5 @@ balaerion-app/public/book/
 .env*.local
 balaerion-app/.env
 balaerion-app/.env*.local
+*.tsbuildinfo
+
