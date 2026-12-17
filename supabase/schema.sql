@@ -68,7 +68,7 @@ RETURNS TABLE (
   chunk_text TEXT,
   score FLOAT
 )
-LANGUAGE sql STABLE AS $$
+LANGUAGE sql STABLE SET search_path = public AS $$
   WITH q AS (
     SELECT websearch_to_tsquery('simple', coalesce(nullif(trim(p_query), ''), 'governance')) AS tsq
   )
@@ -99,7 +99,12 @@ LANGUAGE sql STABLE AS $$
 $$;
 
 -- Governance Approval & Cadence Reference Ledger (BR-02, FR-C01, FR-11, FR-36)
-CREATE TYPE ssot_doc_status AS ENUM ('draft', 'pending_approval', 'published', 'archived');
+DO $$
+BEGIN
+  CREATE TYPE ssot_doc_status AS ENUM ('draft', 'pending_approval', 'published', 'archived');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 CREATE TABLE IF NOT EXISTS ssot_governance_nodes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -121,9 +126,15 @@ CREATE TABLE IF NOT EXISTS ssot_governance_nodes (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_ssot_governance_nodes_owner_id ON ssot_governance_nodes (owner_id);
+CREATE INDEX IF NOT EXISTS idx_ssot_governance_nodes_approved_by ON ssot_governance_nodes (approved_by);
+
 -- FR-C01 & FR-37 Enforcement Trigger: Block publish without approval
 CREATE OR REPLACE FUNCTION enforce_ssot_publish_gates()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
 BEGIN
   IF NEW.status = 'published' THEN
     IF NEW.approved_by IS NULL OR NEW.approved_at IS NULL THEN
@@ -136,7 +147,7 @@ BEGIN
   NEW.updated_at = now();
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 DROP TRIGGER IF EXISTS trg_ssot_publish_gates ON ssot_governance_nodes;
 CREATE TRIGGER trg_ssot_publish_gates
@@ -144,7 +155,7 @@ CREATE TRIGGER trg_ssot_publish_gates
   FOR EACH ROW EXECUTE FUNCTION enforce_ssot_publish_gates();
 
 -- FR-11 & FR-36 View: Automatic Escalation & Staleness Flag
-CREATE OR REPLACE VIEW ssot_nodes_with_staleness AS
+CREATE OR REPLACE VIEW ssot_nodes_with_staleness WITH (security_invoker = true) AS
 SELECT
   *,
   EXTRACT(DAY FROM (now() - last_verified_at))::INT AS days_since_verified,
@@ -169,6 +180,8 @@ CREATE TABLE IF NOT EXISTS general_threads (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_general_threads_user_id ON general_threads (user_id);
+
 CREATE TABLE IF NOT EXISTS general_messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   thread_id UUID NOT NULL REFERENCES general_threads(id) ON DELETE CASCADE,
@@ -179,16 +192,24 @@ CREATE TABLE IF NOT EXISTS general_messages (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_general_messages_thread_id ON general_messages (thread_id);
+CREATE INDEX IF NOT EXISTS idx_general_messages_user_id ON general_messages (user_id);
+
 -- Mode B: ProspectHub 7-State Human-in-the-Loop Workspace
-CREATE TYPE prospect_state AS ENUM (
-  'Cold',
-  'Auto-replied',
-  'Agent-contacted',
-  'Discovery-booked',
-  'Post-discovery',
-  'In-nurture',
-  'Dormant'
-);
+DO $$
+BEGIN
+  CREATE TYPE prospect_state AS ENUM (
+    'Cold',
+    'Auto-replied',
+    'Agent-contacted',
+    'Discovery-booked',
+    'Post-discovery',
+    'In-nurture',
+    'Dormant'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 CREATE TABLE IF NOT EXISTS prospect_workspaces (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -218,9 +239,15 @@ CREATE TABLE IF NOT EXISTS prospect_events (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_prospect_events_workspace_id ON prospect_events (workspace_id);
+CREATE INDEX IF NOT EXISTS idx_prospect_events_actor_id ON prospect_events (actor_id);
+
 -- Human-in-the-Loop Enforcement Trigger: Block AI from changing lifecycle_state
 CREATE OR REPLACE FUNCTION enforce_human_state_transition()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
 BEGIN
   IF NEW.lifecycle_state IS DISTINCT FROM OLD.lifecycle_state THEN
     IF NEW.last_actor_type <> 'human' THEN
@@ -232,7 +259,7 @@ BEGIN
   NEW.updated_at = now();
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 DROP TRIGGER IF EXISTS trg_human_state_transition ON prospect_workspaces;
 CREATE TRIGGER trg_human_state_transition
@@ -250,12 +277,29 @@ ALTER TABLE prospect_workspaces ENABLE ROW LEVEL SECURITY;
 ALTER TABLE prospect_events ENABLE ROW LEVEL SECURITY;
 
 -- Note: ssot_documents intentionally has ZERO anon/authenticated policies (accessed only via server-side service_role behind Owner/Grant gate).
-CREATE POLICY "owner_ssot_nodes" ON ssot_governance_nodes FOR ALL USING (auth.uid() = owner_id);
-CREATE POLICY "owner_threads" ON general_threads FOR ALL USING (auth.uid() = user_id);
-CREATE POLICY "owner_messages" ON general_messages FOR ALL USING (auth.uid() = user_id);
-CREATE POLICY "owner_prospects" ON prospect_workspaces FOR ALL USING (auth.uid() = user_id);
-CREATE POLICY "owner_events" ON prospect_events FOR SELECT USING (
-  EXISTS (SELECT 1 FROM prospect_workspaces pw WHERE pw.id = workspace_id AND pw.user_id = auth.uid())
+DROP POLICY IF EXISTS "owner_ssot_nodes" ON ssot_governance_nodes;
+CREATE POLICY "owner_ssot_nodes" ON ssot_governance_nodes FOR ALL TO authenticated
+  USING ((select auth.uid()) = owner_id)
+  WITH CHECK ((select auth.uid()) = owner_id);
+
+DROP POLICY IF EXISTS "owner_threads" ON general_threads;
+CREATE POLICY "owner_threads" ON general_threads FOR ALL TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "owner_messages" ON general_messages;
+CREATE POLICY "owner_messages" ON general_messages FOR ALL TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "owner_prospects" ON prospect_workspaces;
+CREATE POLICY "owner_prospects" ON prospect_workspaces FOR ALL TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "owner_events" ON prospect_events;
+CREATE POLICY "owner_events" ON prospect_events FOR SELECT TO authenticated USING (
+  EXISTS (SELECT 1 FROM prospect_workspaces pw WHERE pw.id = workspace_id AND pw.user_id = (select auth.uid()))
 );
 
 -- ============================================================================
@@ -274,6 +318,8 @@ CREATE TABLE IF NOT EXISTS syndicate_fixtures (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_syndicate_fixtures_user_id ON syndicate_fixtures (user_id);
+
 CREATE TABLE IF NOT EXISTS syndicate_pool_ledger (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -283,11 +329,20 @@ CREATE TABLE IF NOT EXISTS syndicate_pool_ledger (
   note TEXT
 );
 
+CREATE INDEX IF NOT EXISTS idx_syndicate_pool_ledger_user_id ON syndicate_pool_ledger (user_id);
+
 ALTER TABLE syndicate_fixtures ENABLE ROW LEVEL SECURITY;
 ALTER TABLE syndicate_pool_ledger ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "owner_syndicate_fixtures" ON syndicate_fixtures FOR ALL USING (auth.uid() = user_id);
-CREATE POLICY "owner_syndicate_ledger" ON syndicate_pool_ledger FOR ALL USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "owner_syndicate_fixtures" ON syndicate_fixtures;
+CREATE POLICY "owner_syndicate_fixtures" ON syndicate_fixtures FOR ALL TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "owner_syndicate_ledger" ON syndicate_pool_ledger;
+CREATE POLICY "owner_syndicate_ledger" ON syndicate_pool_ledger FOR ALL TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
 
 -- ============================================================================
 -- 5. VECTOR RAG LAYER (pgvector · EU Safe Lane 1024-dim embeddings)
@@ -307,11 +362,15 @@ CREATE TABLE IF NOT EXISTS knowledge_embeddings (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_knowledge_embeddings_user_pillar ON knowledge_embeddings (user_id, pillar);
 CREATE INDEX IF NOT EXISTS idx_knowledge_embeddings_hnsw
   ON knowledge_embeddings USING hnsw (embedding vector_cosine_ops);
 
 ALTER TABLE knowledge_embeddings ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "owner_embeddings" ON knowledge_embeddings FOR ALL USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "owner_embeddings" ON knowledge_embeddings;
+CREATE POLICY "owner_embeddings" ON knowledge_embeddings FOR ALL TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
 
 CREATE OR REPLACE FUNCTION match_knowledge(
   query_embedding vector(1024),
@@ -326,7 +385,7 @@ RETURNS TABLE (
   chunk_text TEXT,
   similarity FLOAT
 )
-LANGUAGE sql STABLE AS $$
+LANGUAGE sql STABLE SET search_path = public AS $$
   SELECT
     ke.id,
     ke.source_title,
@@ -336,7 +395,7 @@ LANGUAGE sql STABLE AS $$
     1 - (ke.embedding <=> query_embedding) AS similarity
   FROM knowledge_embeddings ke
   WHERE ke.pillar = target_pillar
-    AND ke.user_id = auth.uid()
+    AND ke.user_id = (select auth.uid())
   ORDER BY ke.embedding <=> query_embedding
   LIMIT match_count;
 $$;
