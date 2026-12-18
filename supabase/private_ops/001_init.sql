@@ -150,7 +150,6 @@ create or replace view public.v_bi_dim_budget_plan
 with (security_invoker = true) as
 with months as (
   select
-    yp.tax_year,
     make_date(yp.tax_year, m.month_num, 1) as month_date,
     to_char(make_date(yp.tax_year, m.month_num, 1), 'YYYY-MM') as year_month,
     case
