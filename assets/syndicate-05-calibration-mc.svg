@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 214" role="img" aria-labelledby="syn05-t syn05-d" style="max-width:100%;height:auto;display:block;background:#08090D;border-radius:10px;border:1px solid #232836;margin:16px 0 22px;">
+  <title id="syn05-t">Syndicate Calibration Backtest and 1,000-Path Monte Carlo Drawdown Risk</title>
+  <desc id="syn05-d">Side-by-side visual comparing 1,440-fixture Brier and Log-Loss calibration scores and 1,000-path Monte Carlo 30%-drawdown breach rates across staking regimes.</desc>
+  <defs>
+    <marker id="ac-syn05" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#21E0DC"/>
+    </marker>
+    <marker id="ap-syn05" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F0245C"/>
+    </marker>
+  </defs>
+  <rect x="28" y="20" width="416" height="176" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="28" y="20" width="416" height="4" rx="2" fill="#21E0DC"/>
+  <text x="46" y="44" text-anchor="start" fill="#21E0DC" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700">PROPER SCORING CALIBRATION (N = 1,440 · 10 SEASONS)</text>
+  <text x="46" y="68" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="14.5" font-weight="700">Dixon-Coles Outperforms Baselines</text>
+  <text x="46" y="96" text-anchor="start" fill="#8B95A5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="400">• Uniform 1/3 Prior:   Brier 0.6667 · Log-Loss 1.0986</text>
+  <text x="46" y="118" text-anchor="start" fill="#D8E0EA" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="400">• Naive Poisson (0.0): Brier 0.6188 · Log-Loss 1.0307</text>
+  <text x="46" y="140" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700">• Dixon-Coles (-0.11): Brier 0.6183 · Log-Loss 1.0301</text>
+  <text x="46" y="168" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="600">Mean Closing Line Value (CLV): +5.18% across 104 picks</text>
+  <text x="46" y="184" text-anchor="start" fill="#8B95A5" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="400">Draw bias compressed from -2.2% to &lt; 0.2%</text>
+  <rect x="476" y="20" width="416" height="176" rx="8" fill="#11141B" stroke="#232836" stroke-width="1.5"/>
+  <rect x="476" y="20" width="416" height="4" rx="2" fill="#F0245C"/>
+  <text x="494" y="44" text-anchor="start" fill="#F0245C" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700">1,000-PATH SEEDED MONTE CARLO (DD &gt;= 30% BREACH)</text>
+  <text x="494" y="68" text-anchor="start" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="14.5" font-weight="700">Why Quarter-Kelly (5% Cap) Is Mandatory</text>
+  <text x="494" y="103" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="400">1/4 Kelly (5% Cap)</text>
+  <rect x="630" y="92" width="12" height="13" rx="3" fill="#21E0DC"/>
+  <text x="648" y="103" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">0.3% breach</text>
+  <text x="494" y="127" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="400">Flat 2.0% Stake</text>
+  <rect x="630" y="116" width="28" height="13" rx="3" fill="#21E0DC"/>
+  <text x="664" y="127" text-anchor="start" fill="#21E0DC" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">2.6% breach</text>
+  <text x="494" y="151" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="400">1/2 Kelly (12% Cap)</text>
+  <rect x="630" y="140" width="78" height="13" rx="3" fill="#F59E0B"/>
+  <text x="714" y="151" text-anchor="start" fill="#F59E0B" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">18.2% breach</text>
+  <text x="494" y="175" text-anchor="start" fill="#D8E0EA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="400">Full Kelly (Uncapped)</text>
+  <rect x="630" y="164" width="210" height="13" rx="3" fill="#F0245C"/>
+  <text x="846" y="175" text-anchor="start" fill="#F0245C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">75.7% breach</text>
+
+</svg>
