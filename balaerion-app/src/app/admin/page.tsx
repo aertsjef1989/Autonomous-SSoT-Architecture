@@ -171,7 +171,8 @@ export default function AdminGrantsAndSyncPage() {
     }
     setOwnerSecret('');
     setUnlocked(true);
-    setStatusMsg('Owner session active (Unlimited Live LLM, Drive SSoT, Syndicate & Signal Press AI Assist unlocked).');
+    window.dispatchEvent(new Event('balaerion:auth-change'));
+    setStatusMsg('Owner session active (Unlimited Live LLM, Drive SSoT, Syndicate, Finance OS, Career OS, Chat & Voice unlocked).');
     void loadRateLimits();
   };
 

@@ -18,8 +18,14 @@ export const ALLOWED_PROVIDERS: Record<Lane, readonly string[]> = {
     'openrouter-free',
     'cloudflare-workers-ai',
     'cohere',
+    'zai',
+    'orcarouter',
+    'siliconflow',
+    'nebius',
+    'kilo',
     'fireworks',
     'together',
+    'ollama',
   ] as const,
 };
 
@@ -41,6 +47,15 @@ const PII_PATTERNS: { label: string; regex: RegExp }[] = [
 
 const EMAIL_GLOBAL_REGEX = /\b([A-Z0-9._%+-]+)@([A-Z0-9.-]+\.[A-Z]{2,})\b/gi;
 
+/** Providers that must NEVER receive private PII, Finance, Gmail, or Voice payloads */
+export const TRAINING_OR_ANONYMOUS_PROVIDERS = new Set<string>([
+  'openrouter-free',
+  'ovhcloud-eu',
+  'orcarouter',
+  'kilo',
+  'siliconflow',
+]);
+
 export interface LaneCheckResult {
   allowed: boolean;
   reason?: string;
@@ -49,7 +64,8 @@ export interface LaneCheckResult {
 export function enforcePreDispatchGate(
   laneInput: LaneInput,
   provider: string,
-  prompt: string
+  prompt: string,
+  opts?: { privateZdrContext?: boolean }
 ): LaneCheckResult {
   const lane = normalizeLane(laneInput);
 
@@ -61,7 +77,18 @@ export function enforcePreDispatchGate(
     };
   }
 
-  // 2. Deterministic PII & synthetic-only gate (Hard Constraint 1.2: real PII never reaches any LLM)
+  // 1b. Never send private Owner PII/Finance/Gmail/Voice to anonymous or training endpoints
+  if (opts?.privateZdrContext) {
+    if (TRAINING_OR_ANONYMOUS_PROVIDERS.has(provider)) {
+      return {
+        allowed: false,
+        reason: `PRIVACY GATE BLOCKED: Provider "${provider}" is excluded from private Finance/Gmail/Voice payloads.`,
+      };
+    }
+    return { allowed: true };
+  }
+
+  // 2. Deterministic PII & synthetic-only gate (Hard Constraint 1.2: real PII never reaches any public LLM)
   for (const rule of PII_PATTERNS) {
     if (rule.regex.test(prompt)) {
       return {

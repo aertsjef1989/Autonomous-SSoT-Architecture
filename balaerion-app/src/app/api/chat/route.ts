@@ -1,17 +1,20 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { enforcePreDispatchGate, normalizeLane, type LaneInput } from '@/lib/lane-guard';
+import { normalizeChatLane, runOwnerChatTurn } from '@/lib/chat/engine';
 import { GRANT_COOKIE_NAME, verifyGrantSessionCookie } from '@/lib/grants-crypto';
 import {
   checkGlobalDailyTokenCapAlerts,
   reconcileGrantTokens,
   reserveGrantTokensAtomic,
 } from '@/lib/grants-store';
+import { enforcePreDispatchGate, normalizeLane, type LaneInput } from '@/lib/lane-guard';
 import { retrieveWorkspaceContext, type GroundedCitation } from '@/lib/llm/hybrid-retrieval';
 import { dispatchLlmRequest, type LlmMessage } from '@/lib/llm/router';
+import { stripEmEnDashes } from '@/lib/press/cv-schema';
 import { isOwnerAuthenticated } from '@/lib/session-access';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 function buildGroundedReplayReply(
   mode: string,
@@ -26,7 +29,7 @@ function buildGroundedReplayReply(
       .slice(0, 3)
       .map(
         (c) =>
-          `[${c.docId}${c.isStale ? ' · REVIEW_DUE' : ''}] ${c.title} (${c.market}): ${c.snippet.replace(/\s+/g, ' ').slice(0, 190)}...`
+          `[${c.docId}${c.isStale ? ' | REVIEW_DUE' : ''}] ${c.title} (${c.market}): ${c.snippet.replace(/\s+/g, ' ').slice(0, 190)}...`
       )
       .join('\n- ');
     return `${prefix} Grounded context matched for "${prompt.slice(0, 80)}":\n- ${citeSummary}${unauthedNote ? `\n\n${unauthedNote}` : ''}`;
@@ -34,10 +37,43 @@ function buildGroundedReplayReply(
   return `${prefix} Pre-dispatch PII gate passed.${unauthedNote ? ` ${unauthedNote}` : ''}`;
 }
 
+function createSseResponse(payload: Record<string, unknown>, text: string): Response {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    start(controller) {
+      const send = (event: string, data: unknown) => {
+        controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+      };
+      send('meta', payload);
+      // Stream chunks smoothly in 120-char slices so the client renders incrementally
+      const clean = stripEmEnDashes(text);
+      const chunkSize = 120;
+      for (let i = 0; i < clean.length; i += chunkSize) {
+        send('delta', { text: clean.slice(i, i + chunkSize) });
+      }
+      send('done', { ...payload, reply: clean });
+      controller.close();
+    },
+  });
+
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-store, no-transform',
+      Connection: 'keep-alive',
+    },
+  });
+}
+
 export async function POST(request: NextRequest) {
   let body: {
     prompt?: unknown;
     lane?: unknown;
+    chatLane?: unknown;
+    threadId?: unknown;
+    stream?: unknown;
+    inputModality?: unknown;
     provider?: unknown;
     model?: unknown;
     mode?: unknown;
@@ -56,8 +92,118 @@ export async function POST(request: NextRequest) {
   }
 
   const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+  if (!prompt) {
+    return NextResponse.json({ error: 'Prompt is required.' }, { status: 400 });
+  }
+  if (prompt.length > 16000) {
+    return NextResponse.json({ error: 'Prompt exceeds per-request input limit (16,000 chars).' }, { status: 413 });
+  }
+
+  const wantsStream =
+    body.stream === true || (request.headers.get('accept') ?? '').includes('text/event-stream');
+
+  const ownerAuth = isOwnerAuthenticated(request);
+  const sessionSecret = process.env.GRANT_SESSION_SECRET ?? '';
+  const grantToken = request.cookies.get(GRANT_COOKIE_NAME)?.value ?? null;
+  const claims = ownerAuth ? null : verifyGrantSessionCookie(sessionSecret, grantToken);
+
+  const priorTurns: LlmMessage[] = Array.isArray(body.history)
+    ? body.history
+        .slice(-16)
+        .filter(
+          (m): m is { role: 'user' | 'assistant'; content: string } =>
+            Boolean(
+              m &&
+                typeof m === 'object' &&
+                ((m as { role?: string }).role === 'user' || (m as { role?: string }).role === 'assistant') &&
+                typeof (m as { content?: unknown }).content === 'string'
+            )
+        )
+        .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }))
+    : [];
+
+  // Path A: Owner Multi-Turn Chatbot / Panel Engine (used by `/chat`)
+  if (typeof body.chatLane === 'string' || typeof body.threadId === 'string' || wantsStream) {
+    const requestedChatLane = normalizeChatLane(body.chatLane ?? body.lane);
+
+    if (!ownerAuth) {
+      // Approved BLR-... grant holders: ephemeral quota-capped ONLY (NO Panel, NO Private Ops DB, NO Voice)
+      if (claims) {
+        if (requestedChatLane === 'panel' || requestedChatLane === 'career') {
+          return NextResponse.json(
+            {
+              replay: true,
+              error: 'Panel 3x AI and Career lanes are Owner-only. Use auto/fast/eu_sovereign.',
+            },
+            { status: 403, headers: { 'Cache-Control': 'no-store' } }
+          );
+        }
+        // Fall through to quota-capped grant path below!
+      } else {
+        const demoReply = `[DEMO REPLAY | lane=${requestedChatLane}] Balerion live chat requires an Owner session (/admin) or single-use Visitor Grant (/redeem). Zero LLM or Private Ops DB calls were executed.`;
+        if (wantsStream) {
+          return createSseResponse(
+            {
+              replay: true,
+              grantAuthorized: false,
+              ownerUnlimited: false,
+              lane: requestedChatLane,
+              provider: null,
+              model: null,
+              threadId: null,
+              citations: [],
+            },
+            demoReply
+          );
+        }
+        return NextResponse.json(
+          { replay: true, reply: demoReply, lane: requestedChatLane },
+          { status: 401, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+    }
+
+    if (ownerAuth) {
+      const turn = await runOwnerChatTurn({
+        prompt,
+        lane: requestedChatLane,
+        channel: 'web',
+        threadId: typeof body.threadId === 'string' ? body.threadId : null,
+        inputModality: body.inputModality === 'voice' ? 'voice' : 'text',
+        inlineHistory: priorTurns,
+        preferredProviderId: typeof body.provider === 'string' ? body.provider : undefined,
+      });
+
+      const meta = {
+        replay: turn.replay,
+        grantAuthorized: true,
+        ownerUnlimited: true,
+        threadId: turn.threadId,
+        lane: turn.lane,
+        provider: turn.providerId,
+        model: turn.modelId,
+        citations: turn.citations,
+        panelMembers: turn.panelMembers ?? null,
+        fallbackReason: turn.fallbackReason ?? null,
+      };
+
+      if (wantsStream) {
+        return createSseResponse(meta, turn.reply);
+      }
+      return NextResponse.json(
+        { ...meta, reply: turn.reply },
+        { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+  }
+
+  // Path B: Existing P1-P3 Pillar Chat (SSoT / Balaerion / Syndicate / FloatingChat) + Grant Quota
   const laneInput: LaneInput =
-    body.lane === 'general' ? 'general' : body.lane === 'safe' || body.lane === 'eu' ? body.lane : 'eu';
+    body.lane === 'general' || body.chatLane === 'auto' || body.chatLane === 'fast' || body.chatLane === 'reasoning'
+      ? 'general'
+      : body.lane === 'safe' || body.lane === 'eu' || body.chatLane === 'eu_sovereign'
+        ? 'eu'
+        : 'eu';
   const lane = normalizeLane(laneInput, 'safe');
   const preferredProvider =
     typeof body.provider === 'string' && body.provider.trim().length > 0
@@ -73,7 +219,8 @@ export async function POST(request: NextRequest) {
       ? body.pillar
       : undefined;
   const market = typeof body.market === 'string' ? body.market : 'ALL';
-  const activeDocId = typeof body.activeDocId === 'string' && body.activeDocId.trim() ? body.activeDocId.trim() : undefined;
+  const activeDocId =
+    typeof body.activeDocId === 'string' && body.activeDocId.trim() ? body.activeDocId.trim() : undefined;
   const syndicateContext =
     typeof body.syndicateContext === 'string' && body.syndicateContext.trim()
       ? body.syndicateContext.trim().slice(0, 4000)
@@ -83,43 +230,17 @@ export async function POST(request: NextRequest) {
       ? body.systemPrompt.trim().slice(0, 4000)
       : '';
 
-  if (!prompt) {
-    return NextResponse.json({ error: 'Prompt is required.' }, { status: 400 });
-  }
-  if (prompt.length > 16000) {
-    return NextResponse.json({ error: 'Prompt exceeds per-request input limit (16,000 chars).' }, { status: 413 });
-  }
+  const combinedInputForPii = [customSystemPrompt, ...priorTurns.map((t) => t.content), prompt]
+    .filter(Boolean)
+    .join('\n');
 
-  const priorTurns: LlmMessage[] = Array.isArray(body.history)
-    ? body.history
-        .slice(-8)
-        .filter(
-          (m): m is { role: 'user' | 'assistant'; content: string } =>
-            Boolean(
-              m &&
-                typeof m === 'object' &&
-                ((m as { role?: string }).role === 'user' || (m as { role?: string }).role === 'assistant') &&
-                typeof (m as { content?: unknown }).content === 'string'
-            )
-        )
-        .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }))
-    : [];
-
-  const combinedInputForPii = [customSystemPrompt, ...priorTurns.map((t) => t.content), prompt].filter(Boolean).join('\n');
-
-  // 1. Pre-dispatch deterministic lane and PII gate on user-supplied text (blocks loudly before any provider or grant spend)
   const gate = enforcePreDispatchGate(laneInput, preferredProvider, combinedInputForPii);
   if (!gate.allowed) {
     return NextResponse.json({ blocked: true, error: gate.reason }, { status: 403 });
   }
 
-  const ownerAuth = isOwnerAuthenticated(request);
-  const sessionSecret = process.env.GRANT_SESSION_SECRET ?? '';
-  const grantToken = request.cookies.get(GRANT_COOKIE_NAME)?.value ?? null;
-  const claims = ownerAuth ? null : verifyGrantSessionCookie(sessionSecret, grantToken);
   const authorizedForLive = ownerAuth || Boolean(claims);
 
-  // 2. Hybrid Retrieval Slot when pillar is specified (SSoT / ProspectHub / Syndicate)
   const retrieved = pillar
     ? await retrieveWorkspaceContext({
         query: prompt,
@@ -162,7 +283,6 @@ export async function POST(request: NextRequest) {
           .join('\n\n')}\n[END GROUNDED WORKSPACE CONTEXT]\nCite sources inline as [DOC_ID]. If any cited source has STALE_WARNING, explicitly note that human verification is due.`
       : '';
 
-  // Scrub any accidental emails/VAT inside retrieved context before passing through router's pre-dispatch gate
   const safeContextBlock = contextBlock
     .replace(/\b([A-Z0-9._%+-]+)@([A-Z0-9.-]+\.[A-Z]{2,})\b/gi, '$1@redacted.example')
     .replace(/\b(BE|NL|DE|FR|ES|IT|PT)\s?0?\d{3}[.\s]?\d{3}[.\s]?\d{3}\b/gi, '$1-REDACTED-VAT');
@@ -174,11 +294,10 @@ export async function POST(request: NextRequest) {
 
   const messages: LlmMessage[] = [
     { role: 'system', content: baseSystemContent },
-    ...priorTurns,
+    ...priorTurns.slice(-8),
     { role: 'user', content: prompt },
   ];
 
-  // 3A. Unlimited Live Mode for authenticated Owner session (Decision A1)
   if (ownerAuth) {
     const dispatched = await dispatchLlmRequest({
       lane: laneInput,
@@ -194,10 +313,11 @@ export async function POST(request: NextRequest) {
       void checkGlobalDailyTokenCapAlerts(dispatched.usedTokensWeighted);
     }
 
-    const replyText =
+    const replyText = stripEmEnDashes(
       dispatched.replay && retrieved.citations.length > 0
         ? buildGroundedReplayReply(mode, dispatched.lane, prompt, retrieved.citations)
-        : dispatched.content;
+        : dispatched.content
+    );
 
     return NextResponse.json(
       {
@@ -219,7 +339,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 3B. External visitors without grant: fail closed with grounded synthetic Replay preview
   if (!claims) {
     return NextResponse.json(
       {
@@ -239,7 +358,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 4. Atomic pre-call weighted token & call-count reservation for external grant holders
   const estimatedInputTokens = Math.max(50, Math.ceil(combinedInputForPii.length / 3.5));
   const requestedReserve =
     typeof body.reserveWeighted === 'number' && Number.isFinite(body.reserveWeighted)
@@ -276,7 +394,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 5. Route through two-lane free-tier LLM router (strict same-lane failover, zero cross-lane leak)
   const holdReservationForTest = !process.env.VERCEL && process.env.P4_RESERVATION_HOLD_TEST === '1';
   const dispatched = await dispatchLlmRequest({
     lane: laneInput,
@@ -303,27 +420,31 @@ export async function POST(request: NextRequest) {
     void checkGlobalDailyTokenCapAlerts(0);
   }
 
-  const replyText =
+  const replyText = stripEmEnDashes(
     dispatched.replay && retrieved.citations.length > 0
       ? buildGroundedReplayReply(mode, dispatched.lane, prompt, retrieved.citations)
-      : dispatched.content;
-
-  return NextResponse.json(
-    {
-      replay: dispatched.replay,
-      grantAuthorized: true,
-      ownerUnlimited: false,
-      lane: dispatched.lane,
-      provider: dispatched.providerId,
-      model: dispatched.pinnedModelId,
-      fallbackReason: dispatched.fallbackReason ?? null,
-      citations: retrieved.citations,
-      staleWarning,
-      chargedTokensWeighted: actualCharged,
-      remainingTokensWeighted: reservation.remainingTokens + (reserveWeighted - actualCharged),
-      remainingCalls: reservation.remainingCalls,
-      reply: replyText,
-    },
-    { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      : dispatched.content
   );
+
+  const responsePayload = {
+    replay: dispatched.replay,
+    grantAuthorized: true,
+    ownerUnlimited: false,
+    lane: dispatched.lane,
+    provider: dispatched.providerId,
+    model: dispatched.pinnedModelId,
+    fallbackReason: dispatched.fallbackReason ?? null,
+    citations: retrieved.citations,
+    staleWarning,
+    chargedTokensWeighted: actualCharged,
+    remainingTokensWeighted: reservation.remainingTokens + (reserveWeighted - actualCharged),
+    remainingCalls: reservation.remainingCalls,
+    reply: replyText,
+  };
+
+  if (wantsStream) {
+    return createSseResponse(responsePayload, replyText);
+  }
+
+  return NextResponse.json(responsePayload, { status: 200, headers: { 'Cache-Control': 'no-store' } });
 }

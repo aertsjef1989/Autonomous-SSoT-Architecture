@@ -2,6 +2,16 @@
   "git": {
     "deploymentEnabled": false
   },
+  "crons": [
+    {
+      "path": "/api/cron/monthly-digest",
+      "schedule": "0 8 1 * *"
+    },
+    {
+      "path": "/api/career/cron/daily-hunt",
+      "schedule": "30 7 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -10,7 +20,7 @@
         { "key": "Referrer-Policy", "value": "no-referrer" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(self), geolocation=()" }
       ]
     }
   ]

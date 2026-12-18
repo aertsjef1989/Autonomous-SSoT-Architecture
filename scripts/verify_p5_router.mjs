@@ -47,10 +47,24 @@ await esbuild.build({
 const llm = await import(`${bundleMjs}?t=${Date.now()}`);
 
 console.log('=== [1/5] Constraint 1.1 Excluded APIs, H7 Pinned Models & J3 Retrieval Slot ===');
-assert.equal(llm.DEFAULT_PROVIDER_REGISTRY.length, 13);
+assert.equal(llm.DEFAULT_PROVIDER_REGISTRY.length, 18);
 for (const cfg of llm.DEFAULT_PROVIDER_REGISTRY) {
   llm.assertProviderPermitted(cfg);
 }
+
+const withOllama = llm.buildEffectiveRegistry(llm.DEFAULT_PROVIDER_REGISTRY, {
+  OLLAMA_BASE_URL: 'https://ollama.example.internal',
+  OLLAMA_MODEL: 'qwen3:32b',
+});
+assert.equal(withOllama.length, 19, 'buildEffectiveRegistry must append dynamic ollama when OLLAMA_BASE_URL is set');
+const ollamaEntry = withOllama.find((c) => c.id === 'ollama');
+assert.ok(ollamaEntry, 'Dynamic ollama entry missing');
+llm.assertProviderPermitted(ollamaEntry);
+assert.equal(
+  llm.buildEffectiveRegistry(llm.DEFAULT_PROVIDER_REGISTRY, {}).length,
+  18,
+  'buildEffectiveRegistry must remain 18 when OLLAMA_BASE_URL is unset'
+);
 
 const openRouterEntry = llm.DEFAULT_PROVIDER_REGISTRY.find((c) => c.id === 'openrouter-free');
 const groqEntry = llm.DEFAULT_PROVIDER_REGISTRY.find((c) => c.id === 'groq');
@@ -98,7 +112,7 @@ for (const fc of forbiddenCases) {
 
 assert.equal(llm.defaultRetrievalSlot.enabled, false, 'X9/J3 retrieval slot must default to disabled');
 assert.deepEqual(await llm.defaultRetrievalSlot.retrieveContext('synthetic query', 'ssot'), []);
-console.log('  PASS: 13/13 admitted configs valid; 7/7 excluded/unpinned/non-free configs blocked; J3 slot disabled by default.');
+console.log('  PASS: 18/18 admitted configs + dynamic ollama valid; 7/7 excluded/unpinned/non-free configs blocked; J3 slot disabled by default.');
 
 // Spin up local mock upstream server for deterministic router/failover/benchmark tests
 const hitLog = [];

@@ -3,10 +3,14 @@
 Unified Next.js 14 application hosting the unlisted interactive portfolio workspace:
 - `/` (Hub)
 - `/ssot` (SSoT Wiki DMADV & 14-detector Replay console, BI CSV/JSON export)
-- `/balaerion` (Balaerion Two-Lane router, interactive PII gate tester, and ProspectHub 7-state synthetic workspace)
-- `/syndicate` (Syndicate Poisson/xG probability simulator and Unit-Share NAV ledger prototype, simulation only)
+- `/balaerion` (Balaerion per-bucket multi-LLM router, interactive PII gate tester, and ProspectHub workspace)
+- `/syndicate` (Syndicate Poisson/xG probability simulator and Unit-Share NAV ledger prototype)
+- `/chat` (Balerion multi-turn Web Chat with SSE streaming, 3-Model Panel Merge, Wispr Flow Voice Input via `Alt+Space`, and persistent Private Ops threads)
+- `/finance` (Pillar 4 Lisbon Finance OS cockpit, monthly budget vs actual, receipt extraction, Tableau export; Owner Live or synthetic Demo Mode)
+- `/career` (Pillar 5 Career Intelligence OS cockpit, application pipeline, Offer-to-Finance simulator bridge, CSP-safe Chrome Bookmarklet Clipper at `/career/clip`, and Signal Press CV Studio at `/career/press/[jobId]`)
 - `/studio` (Signal Studio slide handoff composer and legacy `DECK` JSON adapter)
-- `/press` (Signal Press offline-first A4 document designer, wired in P3/P6)
+- `/press` (Signal Press offline-first A4 document designer + `cv_ats` PDF/DOCX/Google Docs RGB-float/Markdown exporter)
+- `/api/telegram/webhook` (Unified Owner-only Telegram bot webhook: Career callbacks, Grant approvals, `/new`, `/lane`, `/panel`, `/voice`, `/status`, voice notes + optional TTS)
 - `/redeem`, `/privacy`, `/admin`
 
 ## Deployment & Stealth Rules (Section D, V1 to V6)

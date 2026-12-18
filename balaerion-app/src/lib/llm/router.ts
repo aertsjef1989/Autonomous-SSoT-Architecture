@@ -3,7 +3,7 @@ import { captureProviderRateLimits } from '../telemetry/rateLimits';
 import {
   assertModelPermitted,
   assertProviderPermitted,
-  DEFAULT_PROVIDER_REGISTRY,
+  buildEffectiveRegistry,
   isProviderConfiguredAndEnabled,
   resolveProviderApiKey,
   type ProviderConfig,
@@ -22,6 +22,8 @@ export interface LlmDispatchOptions {
   messages: LlmMessage[];
   maxOutputTokens?: number;
   temperature?: number;
+  privateZdrOnly?: boolean;
+  responseFormatJson?: boolean;
   registryOverride?: readonly ProviderConfig[];
   envOverride?: NodeJS.ProcessEnv;
 }
@@ -36,49 +38,127 @@ export interface LlmDispatchResult {
   usedTokensWeighted: number;
   fallbackReason?: string;
   attemptedProviders: string[];
+  attemptedBuckets?: string[];
 }
 
-interface ProviderRuntimeMetrics {
+export interface BucketRuntimeMetrics {
+  bucketKey: string;
+  providerId: string;
+  modelId: string;
   minuteWindowStartMs: number;
   minuteHits: number;
   utcDay: string;
   dayHits: number;
+  utcMonth: string;
+  monthHits: number;
+  errors429Today: number;
+  lastHttpStatus: number | null;
+  lastErrorSnippet: string | null;
   consecutiveErrors: number;
   circuitOpenUntilMs: number;
 }
 
 const globalRouterMetrics = globalThis as unknown as {
-  __balaerionProviderMetrics?: Map<string, ProviderRuntimeMetrics>;
+  __balaerionBucketMetrics?: Map<string, BucketRuntimeMetrics>;
 };
 
-function getMetricsMap(): Map<string, ProviderRuntimeMetrics> {
-  if (!globalRouterMetrics.__balaerionProviderMetrics) {
-    globalRouterMetrics.__balaerionProviderMetrics = new Map();
+function getBucketMap(): Map<string, BucketRuntimeMetrics> {
+  if (!globalRouterMetrics.__balaerionBucketMetrics) {
+    globalRouterMetrics.__balaerionBucketMetrics = new Map();
   }
-  return globalRouterMetrics.__balaerionProviderMetrics;
+  return globalRouterMetrics.__balaerionBucketMetrics;
 }
 
 export function resetRouterMetricsForTests(): void {
-  getMetricsMap().clear();
+  getBucketMap().clear();
 }
 
-function checkProviderQuotaAndCircuit(cfg: ProviderConfig, nowMs = Date.now()): { ok: boolean; reason?: string } {
-  const map = getMetricsMap();
+export function getBucketUsageSnapshot(nowMs = Date.now()): Array<{
+  bucketKey: string;
+  providerId: string;
+  modelId: string;
+  callsToday: number;
+  callsMonth: number;
+  errors429Today: number;
+  lastHttpStatus: number | null;
+  lastErrorSnippet: string | null;
+  circuitOpen: boolean;
+  circuitOpenUntilIso: string | null;
+}> {
+  const today = new Date(nowMs).toISOString().slice(0, 10);
+  const month = today.slice(0, 7);
+  const rows: Array<{
+    bucketKey: string;
+    providerId: string;
+    modelId: string;
+    callsToday: number;
+    callsMonth: number;
+    errors429Today: number;
+    lastHttpStatus: number | null;
+    lastErrorSnippet: string | null;
+    circuitOpen: boolean;
+    circuitOpenUntilIso: string | null;
+  }> = [];
+
+  for (const m of Array.from(getBucketMap().values())) {
+    const isToday = m.utcDay === today;
+    const isMonth = m.utcMonth === month;
+    const circuitOpen = m.circuitOpenUntilMs > nowMs;
+    rows.push({
+      bucketKey: m.bucketKey,
+      providerId: m.providerId,
+      modelId: m.modelId,
+      callsToday: isToday ? m.dayHits : 0,
+      callsMonth: isMonth ? m.monthHits : 0,
+      errors429Today: isToday ? m.errors429Today : 0,
+      lastHttpStatus: m.lastHttpStatus,
+      lastErrorSnippet: m.lastErrorSnippet,
+      circuitOpen,
+      circuitOpenUntilIso: circuitOpen ? new Date(m.circuitOpenUntilMs).toISOString() : null,
+    });
+  }
+  return rows.sort((a, b) => b.callsToday - a.callsToday || a.bucketKey.localeCompare(b.bucketKey));
+}
+
+function getOrCreateBucket(providerId: string, modelId: string, nowMs: number): BucketRuntimeMetrics {
+  const map = getBucketMap();
+  const bucketKey = `${providerId}::${modelId}`;
   const utcDay = new Date(nowMs).toISOString().slice(0, 10);
-  let m = map.get(cfg.id);
+  const utcMonth = utcDay.slice(0, 7);
+  let m = map.get(bucketKey);
   if (!m) {
     m = {
+      bucketKey,
+      providerId,
+      modelId,
       minuteWindowStartMs: nowMs,
       minuteHits: 0,
       utcDay,
       dayHits: 0,
+      utcMonth,
+      monthHits: 0,
+      errors429Today: 0,
+      lastHttpStatus: null,
+      lastErrorSnippet: null,
       consecutiveErrors: 0,
       circuitOpenUntilMs: 0,
     };
-    map.set(cfg.id, m);
+    map.set(bucketKey, m);
   }
+  return m;
+}
+
+function checkBucketQuotaAndCircuit(
+  cfg: ProviderConfig,
+  modelId: string,
+  nowMs = Date.now()
+): { ok: boolean; reason?: string } {
+  const utcDay = new Date(nowMs).toISOString().slice(0, 10);
+  const utcMonth = utcDay.slice(0, 7);
+  const m = getOrCreateBucket(cfg.id, modelId, nowMs);
+
   if (m.circuitOpenUntilMs > nowMs) {
-    return { ok: false, reason: `CIRCUIT_OPEN(${cfg.id})` };
+    return { ok: false, reason: `CIRCUIT_OPEN(${cfg.id}:${modelId})` };
   }
   if (nowMs - m.minuteWindowStartMs >= 60_000) {
     m.minuteWindowStartMs = nowMs;
@@ -87,29 +167,51 @@ function checkProviderQuotaAndCircuit(cfg: ProviderConfig, nowMs = Date.now()): 
   if (m.utcDay !== utcDay) {
     m.utcDay = utcDay;
     m.dayHits = 0;
+    m.errors429Today = 0;
+  }
+  if (m.utcMonth !== utcMonth) {
+    m.utcMonth = utcMonth;
+    m.monthHits = 0;
   }
   if (m.minuteHits + 1 > cfg.maxRpm) {
-    return { ok: false, reason: `LOCAL_RPM_CAP(${cfg.id})` };
+    return { ok: false, reason: `LOCAL_RPM_CAP(${cfg.id}:${modelId})` };
   }
   if (m.dayHits + 1 > cfg.maxRpd) {
-    return { ok: false, reason: `LOCAL_RPD_CAP(${cfg.id})` };
+    return { ok: false, reason: `LOCAL_RPD_CAP(${cfg.id}:${modelId})` };
   }
   m.minuteHits += 1;
   m.dayHits += 1;
+  m.monthHits += 1;
   return { ok: true };
 }
 
-function recordProviderOutcome(cfg: ProviderConfig, status: number, ok: boolean, nowMs = Date.now()): void {
-  const m = getMetricsMap().get(cfg.id);
-  if (!m) return;
+function recordBucketOutcome(
+  cfg: ProviderConfig,
+  modelId: string,
+  status: number,
+  ok: boolean,
+  errorSnippet?: string,
+  nowMs = Date.now()
+): void {
+  const m = getOrCreateBucket(cfg.id, modelId, nowMs);
+  m.lastHttpStatus = status;
   if (ok) {
     m.consecutiveErrors = 0;
     m.circuitOpenUntilMs = 0;
+    m.lastErrorSnippet = null;
     return;
   }
   m.consecutiveErrors += 1;
-  // Open 60s circuit immediately on 429/402, or after 2 consecutive 5xx/network timeouts
-  if (status === 429 || status === 402 || m.consecutiveErrors >= 2) {
+  m.lastErrorSnippet = errorSnippet ? errorSnippet.slice(0, 180) : `HTTP ${status}`;
+  if (status === 429) {
+    m.errors429Today += 1;
+  }
+  // Open per-(provider,model) circuit on 429/402/404/401 or 2 consecutive errors
+  if (status === 429) {
+    m.circuitOpenUntilMs = nowMs + 60_000;
+  } else if (status === 401 || status === 402 || status === 404) {
+    m.circuitOpenUntilMs = nowMs + 5 * 60_000;
+  } else if (m.consecutiveErrors >= 2) {
     m.circuitOpenUntilMs = nowMs + 60_000;
   }
 }
@@ -128,13 +230,14 @@ export function buildDeterministicReplayContent(mode: string, lane: Lane, userTe
   return `[REPLAY | mode=${mode} | lane=${lane}] Live free-tier providers on lane "${lane}" are unconfigured or throttled. Serving deterministic synthetic Replay response at zero token cost.`;
 }
 
-async function callSingleProvider(
+async function callSingleBucket(
   cfg: ProviderConfig,
   messages: LlmMessage[],
   maxOutputTokens: number,
   temperature: number,
   env: NodeJS.ProcessEnv,
-  activeModelId: string
+  activeModelId: string,
+  responseFormatJson = false
 ): Promise<{ ok: true; text: string; totalTokens: number } | { ok: false; status: number; reason: string }> {
   assertProviderPermitted(cfg);
   assertModelPermitted(cfg.id, activeModelId, Boolean(cfg.requiresFreeModelSuffix));
@@ -166,19 +269,19 @@ async function callSingleProvider(
       if (!resp.ok) {
         const errText = await resp.text().catch(() => '');
         void captureProviderRateLimits(cfg.id, telemetryLane, resp, errText);
-        return { ok: false, status: resp.status, reason: `HTTP_${resp.status}(${cfg.id})` };
+        return { ok: false, status: resp.status, reason: `HTTP_${resp.status}(${cfg.id}:${activeModelId})` };
       }
       void captureProviderRateLimits(cfg.id, telemetryLane, resp);
       const data = (await resp.json()) as {
         result?: { response?: string; usage?: { total_tokens?: number } };
       };
       const text = (data?.result?.response ?? '').trim();
-      if (!text) return { ok: false, status: 502, reason: `EMPTY_OUTPUT(${cfg.id})` };
-      const estTokens = data?.result?.usage?.total_tokens ?? Math.ceil((JSON.stringify(messages).length + text.length) / 3.5);
+      if (!text) return { ok: false, status: 502, reason: `EMPTY_OUTPUT(${cfg.id}:${activeModelId})` };
+      const estTokens =
+        data?.result?.usage?.total_tokens ?? Math.ceil((JSON.stringify(messages).length + text.length) / 3.5);
       return { ok: true, text, totalTokens: estTokens };
     }
 
-    // OpenAI-compatible chat/completions protocol across all EU & General free-tier providers
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
@@ -186,56 +289,69 @@ async function callSingleProvider(
     if (keyVal) {
       headers.Authorization = `Bearer ${keyVal}`;
     }
+    if (cfg.id === 'openrouter-free') {
+      headers['HTTP-Referer'] = 'https://balaerion.app';
+      headers['X-Title'] = 'Balaerion Workspace';
+    }
+
+    const bodyPayload: Record<string, unknown> = {
+      model: activeModelId,
+      messages,
+      max_tokens: maxOutputTokens,
+      temperature,
+    };
+    if (responseFormatJson && cfg.id !== 'cohere') {
+      bodyPayload.response_format = { type: 'json_object' };
+    }
 
     const resp = await fetch(cfg.endpointUrl, {
       method: 'POST',
       headers,
-      body: JSON.stringify({
-        model: activeModelId,
-        messages,
-        max_tokens: maxOutputTokens,
-        temperature,
-      }),
+      body: JSON.stringify(bodyPayload),
       signal: controller.signal,
     });
 
     if (!resp.ok) {
       const errText = await resp.text().catch(() => '');
       void captureProviderRateLimits(cfg.id, telemetryLane, resp, errText);
-      return { ok: false, status: resp.status, reason: `HTTP_${resp.status}(${cfg.id})` };
+      return { ok: false, status: resp.status, reason: `HTTP_${resp.status}(${cfg.id}:${activeModelId})` };
     }
     void captureProviderRateLimits(cfg.id, telemetryLane, resp);
 
     const json = (await resp.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
+      choices?: Array<{ message?: { content?: string; reasoning?: string } }>;
       usage?: { total_tokens?: number };
     };
     const text = (json?.choices?.[0]?.message?.content ?? '').trim();
     if (!text) {
-      return { ok: false, status: 502, reason: `EMPTY_OUTPUT(${cfg.id})` };
+      return { ok: false, status: 502, reason: `EMPTY_OUTPUT(${cfg.id}:${activeModelId})` };
     }
-    const estTokens = json?.usage?.total_tokens ?? Math.ceil((JSON.stringify(messages).length + text.length) / 3.5);
+    const estTokens =
+      json?.usage?.total_tokens ?? Math.ceil((JSON.stringify(messages).length + text.length) / 3.5);
     return { ok: true, text, totalTokens: estTokens };
   } catch (err) {
     const isAbort = err instanceof Error && err.name === 'AbortError';
-    return { ok: false, status: 504, reason: isAbort ? `TIMEOUT(${cfg.id})` : `NETWORK_ERROR(${cfg.id})` };
+    return {
+      ok: false,
+      status: 504,
+      reason: isAbort ? `TIMEOUT(${cfg.id}:${activeModelId})` : `NETWORK_ERROR(${cfg.id}:${activeModelId})`,
+    };
   } finally {
     clearTimeout(timer);
   }
 }
 
 /**
- * Dispatches an LLM request strictly within a single lane (`safe`/`eu` default, or `general`).
+ * Dispatches an LLM request with per-(provider, model) bucket fan-out strictly within a single lane.
  * Invariants:
- *  - Runs assertProviderPermitted() on every candidate in the registry before filtering (blocks 1.1 & H7 violations).
+ *  - Runs assertProviderPermitted() on every candidate before filtering.
  *  - Runs enforcePreDispatchGate() before touching any provider.
- *  - NEVER crosses from `safe` (`eu`) to `general`, or from `general` to `safe`.
- *  - Fails over across configured providers in the SAME lane on 429/5xx/timeout, then falls back cleanly to Replay.
+ *  - NEVER crosses from safe (eu) to general, or from general to safe.
+ *  - Tracks cooldowns/429s per (provider, model) bucket, NOT whole provider, maximizing free token pool.
  */
 export async function dispatchLlmRequest(opts: LlmDispatchOptions): Promise<LlmDispatchResult> {
   const env = opts.envOverride ?? process.env;
-  const registry = opts.registryOverride ?? DEFAULT_PROVIDER_REGISTRY;
-  // Validate every entry in registry upfront so any forbidden provider/model throws loudly (Rule 2.10)
+  const registry = opts.registryOverride ?? buildEffectiveRegistry(undefined, env);
   for (const entry of registry) {
     assertProviderPermitted(entry);
   }
@@ -243,13 +359,15 @@ export async function dispatchLlmRequest(opts: LlmDispatchOptions): Promise<LlmD
   const laneInput: LaneInput = opts.lane ?? 'eu';
   const lane: Lane = normalizeLane(laneInput, 'safe');
   const mode = opts.mode ?? 'general';
-  const maxOutputTokens = Math.max(64, Math.min(opts.maxOutputTokens ?? 700, 2048));
+  const maxOutputTokens = Math.max(64, Math.min(opts.maxOutputTokens ?? 800, 3072));
   const temperature = typeof opts.temperature === 'number' ? opts.temperature : 0.2;
 
   const combinedText = opts.messages.map((m) => m.content).join('\n');
   const defaultProviderForGate =
-    opts.preferredProviderId ?? (lane === 'safe' ? 'ovhcloud-eu' : 'groq');
-  const preGate = enforcePreDispatchGate(laneInput, defaultProviderForGate, combinedText);
+    opts.preferredProviderId ?? (lane === 'safe' ? 'mistral' : 'groq');
+  const preGate = enforcePreDispatchGate(laneInput, defaultProviderForGate, combinedText, {
+    privateZdrContext: opts.privateZdrOnly,
+  });
   if (!preGate.allowed) {
     return {
       ok: false,
@@ -261,15 +379,16 @@ export async function dispatchLlmRequest(opts: LlmDispatchOptions): Promise<LlmD
       usedTokensWeighted: 0,
       fallbackReason: preGate.reason,
       attemptedProviders: [],
+      attemptedBuckets: [],
     };
   }
 
-  // Strictly filter candidates to the requested lane ONLY (zero cross-lane leakage)
-  const sameLaneCandidates = registry.filter(
-    (c) => c.lane === lane && isProviderConfiguredAndEnabled(c, env)
-  );
+  const sameLaneCandidates = registry.filter((c) => {
+    if (c.lane !== lane) return false;
+    if (opts.privateZdrOnly && !c.zdrSafe) return false;
+    return isProviderConfiguredAndEnabled(c, env);
+  });
 
-  // Order preferred provider first if present in sameLaneCandidates
   const ordered = opts.preferredProviderId
     ? [
         ...sameLaneCandidates.filter((c) => c.id === opts.preferredProviderId),
@@ -277,41 +396,81 @@ export async function dispatchLlmRequest(opts: LlmDispatchOptions): Promise<LlmD
       ]
     : sameLaneCandidates;
 
-  const attempted: string[] = [];
+  const attemptedProviders: string[] = [];
+  const attemptedBuckets: string[] = [];
   const failureReasons: string[] = [];
 
   for (const candidate of ordered) {
-    const quota = checkProviderQuotaAndCircuit(candidate);
-    if (!quota.ok) {
-      failureReasons.push(quota.reason || `QUOTA_SKIP(${candidate.id})`);
+    const candidateGate = enforcePreDispatchGate(laneInput, candidate.id, combinedText, {
+      privateZdrContext: opts.privateZdrOnly,
+    });
+    if (!candidateGate.allowed) {
+      failureReasons.push(candidateGate.reason || `GATE_SKIP(${candidate.id})`);
       continue;
     }
 
+    const modelsToTry: string[] = [];
     const useOverride =
       opts.modelOverride &&
       opts.preferredProviderId === candidate.id &&
       (!candidate.supportedModels || candidate.supportedModels.includes(opts.modelOverride.trim()));
-    const activeModelId = useOverride ? opts.modelOverride!.trim() : candidate.pinnedModelId;
 
-    attempted.push(candidate.id);
-    const res = await callSingleProvider(candidate, opts.messages, maxOutputTokens, temperature, env, activeModelId);
-    if (res.ok) {
-      recordProviderOutcome(candidate, 200, true);
-      const weighted = Math.max(1, Math.ceil(res.totalTokens * candidate.weightMultiplier));
-      return {
-        ok: true,
-        replay: false,
-        lane,
-        providerId: candidate.id,
-        pinnedModelId: activeModelId,
-        content: res.text,
-        usedTokensWeighted: weighted,
-        attemptedProviders: attempted,
-      };
+    if (useOverride && opts.modelOverride) {
+      modelsToTry.push(opts.modelOverride.trim());
+    } else {
+      modelsToTry.push(candidate.pinnedModelId);
+      if (candidate.supportedModels) {
+        for (const m of candidate.supportedModels) {
+          if (!modelsToTry.includes(m)) modelsToTry.push(m);
+        }
+      }
     }
 
-    recordProviderOutcome(candidate, res.status, false);
-    failureReasons.push(res.reason);
+    for (const activeModelId of modelsToTry) {
+      const quota = checkBucketQuotaAndCircuit(candidate, activeModelId);
+      if (!quota.ok) {
+        failureReasons.push(quota.reason || `QUOTA_SKIP(${candidate.id}:${activeModelId})`);
+        continue;
+      }
+
+      if (!attemptedProviders.includes(candidate.id)) {
+        attemptedProviders.push(candidate.id);
+      }
+      attemptedBuckets.push(`${candidate.id}:${activeModelId}`);
+      const res = await callSingleBucket(
+        candidate,
+        opts.messages,
+        maxOutputTokens,
+        temperature,
+        env,
+        activeModelId,
+        Boolean(opts.responseFormatJson)
+      );
+
+      if (res.ok) {
+        recordBucketOutcome(candidate, activeModelId, 200, true);
+        const weighted = Math.max(1, Math.ceil(res.totalTokens * candidate.weightMultiplier));
+        return {
+          ok: true,
+          replay: false,
+          lane,
+          providerId: candidate.id,
+          pinnedModelId: activeModelId,
+          content: res.text,
+          usedTokensWeighted: weighted,
+          attemptedProviders,
+          attemptedBuckets,
+        };
+      }
+
+      recordBucketOutcome(candidate, activeModelId, res.status, false, res.reason);
+      failureReasons.push(res.reason);
+
+      // Auth/billing error (401/402) affects the whole provider key; move to next provider immediately
+      if (res.status === 401 || res.status === 402) {
+        break;
+      }
+    }
   }
 
   const lastUserMsg = [...opts.messages].reverse().find((m) => m.role === 'user')?.content ?? '';
@@ -329,7 +488,8 @@ export async function dispatchLlmRequest(opts: LlmDispatchOptions): Promise<LlmD
     content: buildDeterministicReplayContent(mode, lane, lastUserMsg),
     usedTokensWeighted: 0,
     fallbackReason: reason,
-    attemptedProviders: attempted,
+    attemptedProviders,
+    attemptedBuckets,
   };
 }
 
@@ -347,8 +507,6 @@ export function extractJsonSubstring(raw: string): string {
 
 /**
  * Section H6: Structured JSON validation with repair-once semantics.
- * Attempts direct parse + validation; on failure, invokes `repairCall` AT MOST ONCE.
- * Never enters an unbounded retry loop.
  */
 export async function parseAndRepairJsonOnce<T>(
   initialText: string,
@@ -375,7 +533,6 @@ export async function parseAndRepairJsonOnce<T>(
     return { ok: true, value: first.value, repaired: false, repairAttempts: 0 };
   }
 
-  // H6: Bounded single repair attempt (repairAttempts = 1 max)
   const repairRes = await repairCall(initialText.slice(0, 3000), first.error);
   if (!repairRes.ok || repairRes.replay || !repairRes.content) {
     return { ok: false, error: `JSON_REPAIR_UNAVAILABLE (${first.error})`, repairAttempts: 1 };

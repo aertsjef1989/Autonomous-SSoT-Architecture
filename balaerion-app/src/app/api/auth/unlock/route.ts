@@ -1,16 +1,20 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import {
+  setOwnerSessionCookie,
+  verifyAllowedEmail,
+  verifyOwnerSecret,
+} from '@/lib/auth/owner-guard';
 import { GRANT_COOKIE_NAME, parseGrantCode, signGrantSessionCookie } from '@/lib/grants-crypto';
 import { checkEndpointRateLimit, redeemSingleUseGrant } from '@/lib/grants-store';
 import { extractTransientClientIp } from '@/lib/request-ip';
-import { constantTimeSecretMatch, OWNER_COOKIE_NAME } from '@/lib/session-access';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * POST /api/auth/unlock (Addendum Section 3.B):
- * Unlocks either Tier 3 Owner access (`OWNER_ACCESS_SECRET` -> `balaerion_owner_session`)
- * OR redeems a single-use Visitor Grant (`BLR-...` -> `balaerion_grant`).
+ * POST /api/auth/unlock:
+ * Unlocks either Tier 3 Owner access (OWNER_ACCESS_SECRET -> HMAC-SHA256 cookie)
+ * OR redeems a single-use Visitor Grant (BLR-... -> balaerion_grant).
  * Replay Mode never calls or needs this endpoint.
  */
 export async function POST(request: NextRequest) {
@@ -23,7 +27,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: { token?: unknown; secret?: unknown; code?: unknown };
+  let body: { token?: unknown; secret?: unknown; code?: unknown; email?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -38,14 +42,17 @@ export async function POST(request: NextRequest) {
         : typeof body.code === 'string'
           ? body.code.trim()
           : '';
+  const email = typeof body.email === 'string' ? body.email.trim() : undefined;
 
   if (!candidate) {
     return NextResponse.json({ error: 'Provide an Owner secret or single-use BLR-... grant code.' }, { status: 400 });
   }
 
-  const isSecure = process.env.NODE_ENV === 'production' && request.nextUrl.protocol === 'https:';
+  const isSecure =
+    process.env.NODE_ENV === 'production' &&
+    (request.nextUrl.protocol === 'https:' || Boolean(process.env.VERCEL));
 
-  // Path 1: Single-use Visitor Grant (`BLR-...`)
+  // Path 1: Single-use Visitor Grant (BLR-...)
   if (parseGrantCode(candidate)) {
     const sessionSecret = process.env.GRANT_SESSION_SECRET ?? '';
     if (!sessionSecret || sessionSecret.length < 16) {
@@ -77,27 +84,22 @@ export async function POST(request: NextRequest) {
     return res;
   }
 
-  // Path 2: Owner Access Secret (`OWNER_ACCESS_SECRET`)
-  const ownerSecret = process.env.OWNER_ACCESS_SECRET ?? '';
-  if (!ownerSecret || ownerSecret.length < 16) {
+  // Path 2: Owner Access Secret (OWNER_ACCESS_SECRET) -> HMAC-SHA256 opaque cookie
+  const ownerSecret = (process.env.OWNER_ACCESS_SECRET ?? '').trim();
+  if (ownerSecret.length < 16) {
     return NextResponse.json({ error: 'Owner secret unconfigured.' }, { status: 503 });
   }
-  if (!constantTimeSecretMatch(candidate, ownerSecret)) {
+  if (!verifyOwnerSecret(candidate)) {
     return NextResponse.json({ error: 'Invalid credentials.' }, { status: 401 });
+  }
+  if (email && !verifyAllowedEmail(email)) {
+    return NextResponse.json({ error: 'Email not authorized for Owner access.' }, { status: 403 });
   }
 
   const res = NextResponse.json(
     { ok: true, role: 'owner' },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );
-  res.cookies.set({
-    name: OWNER_COOKIE_NAME,
-    value: ownerSecret,
-    httpOnly: true,
-    secure: isSecure,
-    sameSite: 'strict',
-    path: '/',
-    maxAge: 8 * 3600,
-  });
+  setOwnerSessionCookie(res, request, { email });
   return res;
 }

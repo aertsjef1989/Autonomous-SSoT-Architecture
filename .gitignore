@@ -33,5 +33,9 @@ balaerion-app/public/book/
 .env*.local
 balaerion-app/.env
 balaerion-app/.env*.local
+*.pem
+*.key
+service-account*.json
+_staging/
 *.tsbuildinfo
 

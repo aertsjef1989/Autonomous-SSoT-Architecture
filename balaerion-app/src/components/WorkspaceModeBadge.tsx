@@ -1,12 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+
+export const AUTH_CHANGE_EVENT = 'balaerion:auth-change';
 
 export function WorkspaceModeBadge() {
+  const pathname = usePathname();
   const [label, setLabel] = useState('Mode: Replay (No Grant Needed)');
   const [live, setLive] = useState(false);
 
-  useEffect(() => {
+  const refreshStatus = useCallback(() => {
     let active = true;
     fetch('/api/grants/status', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
@@ -19,6 +23,9 @@ export function WorkspaceModeBadge() {
           const calls = data.summary?.remainingCalls;
           setLabel(typeof calls === 'number' ? `Mode: Live Grant (${calls} calls left)` : 'Mode: Live Grant Active');
           setLive(true);
+        } else {
+          setLabel('Mode: Replay (No Grant Needed)');
+          setLive(false);
         }
       })
       .catch(() => {
@@ -28,6 +35,18 @@ export function WorkspaceModeBadge() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const cancel = refreshStatus();
+    const onAuthChange = () => {
+      void refreshStatus();
+    };
+    window.addEventListener(AUTH_CHANGE_EVENT, onAuthChange);
+    return () => {
+      cancel();
+      window.removeEventListener(AUTH_CHANGE_EVENT, onAuthChange);
+    };
+  }, [pathname, refreshStatus]);
 
   return (
     <span

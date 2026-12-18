@@ -1,0 +1,23 @@
+@tailwind components;
+@tailwind utilities;
+
+/* Scoped reset for Tailwind-styled pillars (Finance, Career, Chat) without altering P1-P3 inline-styled layouts */
+.tw-pillar,
+.tw-pillar *,
+.tw-pillar *::before,
+.tw-pillar *::after {
+  box-sizing: border-box;
+  border-color: #2A302C;
+}
+
+.tw-pillar button,
+.tw-pillar input,
+.tw-pillar select,
+.tw-pillar textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+.tw-pillar table {
+  border-collapse: collapse;
+}

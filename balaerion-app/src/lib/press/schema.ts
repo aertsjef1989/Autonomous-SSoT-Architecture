@@ -6,7 +6,8 @@ export type PressDocType =
   | 'activation_plan'
   | 'integration_guide'
   | 'playbook_page'
-  | 'executive_report';
+  | 'executive_report'
+  | 'cv_ats';
 
 export type PressAudience = 'internal' | 'client';
 
@@ -225,6 +226,7 @@ const VALID_DOC_TYPES: readonly PressDocType[] = [
   'integration_guide',
   'playbook_page',
   'executive_report',
+  'cv_ats',
 ];
 const VALID_BLOCK_TYPES: readonly PressBlockType[] = [
   'heading',

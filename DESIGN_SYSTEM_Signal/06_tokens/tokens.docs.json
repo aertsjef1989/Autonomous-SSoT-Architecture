@@ -1,0 +1,31 @@
+{
+  "$schema": "signal-light-blueprint-docs-tokens-v1",
+  "fontFamily": "Carlito",
+  "fallbackFontFamily": "Calibri",
+  "rules": {
+    "edgeStripes": false,
+    "headingUnderlines": false,
+    "circularIcons": false,
+    "emDashAllowed": false,
+    "enDashAllowed": false,
+    "singleColumnAts": true
+  },
+  "colorsRgbFloat": {
+    "page": { "red": 1.0, "green": 1.0, "blue": 1.0 },
+    "surface": { "red": 0.9608, "green": 0.9647, "blue": 0.9725 },
+    "ink": { "red": 0.0784, "green": 0.0863, "blue": 0.1098 },
+    "muted": { "red": 0.3569, "green": 0.3843, "blue": 0.4392 },
+    "hairline": { "red": 0.8824, "green": 0.8941, "blue": 0.9176 },
+    "accentQuiet": { "red": 0.0549, "green": 0.5412, "blue": 0.5255 },
+    "accentRare": { "red": 0.7804, "green": 0.0627, "blue": 0.2824 }
+  },
+  "hexReference": {
+    "page": "#FFFFFF",
+    "surface": "#F5F6F8",
+    "ink": "#14161C",
+    "muted": "#5B6270",
+    "hairline": "#E1E4EA",
+    "accentQuiet": "#0E8A86",
+    "accentRare": "#C71048"
+  }
+}

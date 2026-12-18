@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { WorkspaceModeBadge } from '@/components/WorkspaceModeBadge';
+import './globals.css';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -11,7 +12,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: 'Systems Design Workspace (Unlisted POC)',
-  description: 'Interactive portfolio workspace: SSoT, Balaerion, Syndicate, Signal Studio, and Signal Press.',
+  description: 'Interactive portfolio workspace: SSoT, Balaerion, Syndicate, Signal Studio, Signal Press, Finance OS, Career OS, and Balerion Chat.',
   robots: {
     index: false,
     follow: false,
@@ -32,13 +33,16 @@ export const metadata: Metadata = {
 
 const navLinks = [
   { href: '/', label: 'Hub' },
-  { href: '/manual', label: 'User Manual' },
+  { href: '/chat', label: 'Chat' },
   { href: '/ssot', label: 'SSoT Wiki' },
   { href: '/balaerion', label: 'Balaerion' },
   { href: '/syndicate', label: 'Syndicate' },
-  { href: '/studio', label: 'Signal Studio' },
+  { href: '/finance', label: 'Finance OS' },
+  { href: '/career', label: 'Career OS' },
   { href: '/press', label: 'Signal Press' },
-  { href: '/redeem', label: 'Redeem Grant' },
+  { href: '/studio', label: 'Studio' },
+  { href: '/manual', label: 'Manual' },
+  { href: '/redeem', label: 'Grant' },
   { href: '/admin', label: 'Owner' },
   { href: '/privacy', label: 'Privacy' },
 ];

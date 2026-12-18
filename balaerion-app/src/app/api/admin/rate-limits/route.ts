@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { dispatchQuotaAlert } from '@/lib/alerts/telegram';
 import { getDailyEmailCap, getDailyWeightedTokenCap } from '@/lib/grants-store';
-import { DEFAULT_PROVIDER_REGISTRY, isProviderConfiguredAndEnabled } from '@/lib/llm/registry';
+import { buildEffectiveRegistry, isProviderConfiguredAndEnabled, resolveProviderApiKey } from '@/lib/llm/registry';
+import { getBucketUsageSnapshot } from '@/lib/llm/router';
 import { OSINT_COLLECTOR_REGISTRY } from '@/lib/osint/engine';
 import { isOwnerAuthenticated } from '@/lib/session-access';
 import { getSupabaseServer } from '@/lib/supabase-server';
@@ -396,16 +397,70 @@ export async function GET(request: NextRequest) {
   }
 
   const providers: ProviderMatrixEntry[] = [];
+  const effectiveRegistry = buildEffectiveRegistry(undefined, env);
+  const bucketSnapshot = getBucketUsageSnapshot(nowMs);
 
-  for (const cfg of DEFAULT_PROVIDER_REGISTRY) {
+  // Lightweight zero-token GET /models probe for configured OpenAI-compat providers (triggered on manual load/click only)
+  const modelProbeTargets = effectiveRegistry.filter(
+    (c) =>
+      c.protocol === 'openai_compat' &&
+      isProviderConfiguredAndEnabled(c, env) &&
+      c.endpointUrl.endsWith('/chat/completions')
+  );
+
+  const modelProbeMap = new Map<string, { status: number; note: string }>();
+  await Promise.allSettled(
+    modelProbeTargets.map(async (cfg) => {
+      const modelsUrl = cfg.endpointUrl.replace(/\/chat\/completions$/, '/models');
+      const headers: Record<string, string> = { Accept: 'application/json' };
+      const apiKey = resolveProviderApiKey(cfg, env);
+      if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+      try {
+        const resp = await fetchWithTimeout(modelsUrl, { method: 'GET', headers }, 2500);
+        modelProbeMap.set(cfg.id, {
+          status: resp.status,
+          note: `GET /models HTTP ${resp.status}`,
+        });
+      } catch {
+        modelProbeMap.set(cfg.id, { status: 504, note: 'GET /models timeout' });
+      }
+    })
+  );
+
+  for (const cfg of effectiveRegistry) {
     if (!cfg.enabledByDefault && env[cfg.enableFlagEnvVar ?? ''] !== '1') {
       continue;
     }
     const configured = isProviderConfiguredAndEnabled(cfg, env);
     const row = telemetryByProvider.get(cfg.id);
     const probe = probeMap.get(cfg.id);
+    const modelProbe = modelProbeMap.get(cfg.id);
+    const providerBuckets = bucketSnapshot.filter((b) => b.providerId === cfg.id);
+    const bucketCallsToday = providerBuckets.reduce((sum, b) => sum + b.callsToday, 0);
+    const bucket429sToday = providerBuckets.reduce((sum, b) => sum + b.errors429Today, 0);
+    const latestBucketStatus = providerBuckets.find((b) => b.lastHttpStatus !== null)?.lastHttpStatus ?? null;
+    const effectiveHttpStatus = row?.last_http_status ?? latestBucketStatus ?? modelProbe?.status ?? null;
     const isToday = row?.usage_date === todayUtc;
-    const defaultCap = `${cfg.maxRpm} RPM / ${cfg.maxRpd} RPD config`;
+    const defaultCap = `${cfg.maxRpm} RPM / ${cfg.maxRpd} RPD (${(cfg.supportedModels?.length ?? 1)} buckets)`;
+    const mergedRow: TelemetryDbRow | undefined =
+      effectiveHttpStatus !== null
+        ? {
+            provider_id: cfg.id,
+            lane: cfg.lane,
+            last_http_status: effectiveHttpStatus,
+            requests_limit: row?.requests_limit ?? null,
+            requests_remaining: row?.requests_remaining ?? null,
+            tokens_limit: row?.tokens_limit ?? null,
+            tokens_remaining: row?.tokens_remaining ?? null,
+            reset_at: row?.reset_at ?? null,
+            retry_after_sec: row?.retry_after_sec ?? null,
+            calls_today: row?.calls_today ?? null,
+            errors_429_today: row?.errors_429_today ?? null,
+            last_error_snippet: row?.last_error_snippet ?? null,
+            usage_date: row?.usage_date ?? todayUtc,
+            updated_at: row?.updated_at ?? nowIso,
+          }
+        : row;
 
     providers.push({
       providerId: cfg.id,
@@ -413,14 +468,14 @@ export async function GET(request: NextRequest) {
       lane: cfg.lane === 'safe' ? 'eu_sovereign' : 'general',
       group: cfg.lane === 'safe' ? 'EU Sovereign' : 'General / Embeddings',
       configured,
-      status: resolveStatus(configured, row, nowMs),
+      status: resolveStatus(configured, mergedRow, nowMs),
       quotaDisplay: probe?.quotaDisplay ?? formatTelemetryQuota(row, configured ? defaultCap : 'Not configured'),
-      callsToday: isToday ? Number(row?.calls_today ?? 0) : 0,
-      errors429Today: isToday ? Number(row?.errors_429_today ?? 0) : 0,
+      callsToday: Math.max(isToday ? Number(row?.calls_today ?? 0) : 0, bucketCallsToday),
+      errors429Today: Math.max(isToday ? Number(row?.errors_429_today ?? 0) : 0, bucket429sToday),
       resetAt: row?.reset_at ?? null,
       retryAfterSec: row?.retry_after_sec ?? null,
-      lastHttpStatus: row?.last_http_status ?? null,
-      probeNote: probe?.probeNote ?? row?.last_error_snippet ?? null,
+      lastHttpStatus: effectiveHttpStatus,
+      probeNote: probe?.probeNote ?? row?.last_error_snippet ?? modelProbe?.note ?? null,
       consoleUrl: PROVIDER_CONSOLE_URLS[cfg.id] ?? '#',
     });
   }
@@ -568,6 +623,7 @@ export async function GET(request: NextRequest) {
       throttles429Today,
       recentAlertsCount: recentAlerts.length,
       providers,
+      buckets: bucketSnapshot,
       recentAlerts,
     },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
